@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ct7uuxprif5e0"
+path="res://.godot/imported/씬 9 BGM.mp3-5605385f1ab07ff87a8fb9524dbc885f.mp3str"
+
+[deps]
+
+source_file="res://미연시 게임 자료/배경음악, 효과음/씬 9 BGM.mp3"
+dest_files=["res://.godot/imported/씬 9 BGM.mp3-5605385f1ab07ff87a8fb9524dbc885f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

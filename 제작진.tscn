@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://m31j7l2xl3ih"]
+
+[ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_u34ra"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" unique_id=1830650933]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=1142762938]
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer" unique_id=575358992]
+position = Vector2(960.2933, 538.4514)
+scale = Vector2(2.399267, 2.4560027)
+texture = ExtResource("1_u34ra")

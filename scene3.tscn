@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://bxxtnxocyat4o"]
+
+[ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_ndyqm"]
+[ext_resource type="Script" uid="uid://by4tcb2ocut41" path="res://scene_3.gd" id="1_ypha2"]
+[ext_resource type="AudioStream" uid="uid://c1qwvvskhefte" path="res://미연시 게임 자료/배경음악, 효과음/씬3,6 BGM.mp3" id="2_xe6oi"]
+[ext_resource type="Script" uid="uid://bmi3nhrsvv141" path="res://scene3 dialogue.gd" id="4_ypha2"]
+[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="5_jyxli"]
+[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_ndyqm"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" unique_id=458247118]
+script = ExtResource("1_ypha2")
+scene_music = ExtResource("2_xe6oi")
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=1121034583]
+
+[node name="Background (ex)" type="Sprite2D" parent="ParallaxLayer" unique_id=793510047]
+position = Vector2(960, 541.75)
+scale = Vector2(2.4, 2.4410431)
+texture = ExtResource("1_ndyqm")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=817782780]
+
+[node name="Control" type="Control" parent="ParallaxLayer/CanvasLayer" unique_id=1999054615]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("4_ypha2")
+next_scene_path = "uid://d0ek0vvrosbrv"
+
+[node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=2093135859]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 544.0
+offset_right = 1896.0
+offset_bottom = 1280.0
+texture = ExtResource("5_jyxli")
+
+[node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1357770327]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 808.0
+offset_right = 472.0
+offset_bottom = 861.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("6_ndyqm")
+theme_override_font_sizes/font_size = 40
+
+[node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=969455484]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 808.0
+offset_right = 1680.0
+offset_bottom = 1024.0
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("6_ndyqm")
+theme_override_font_sizes/normal_font_size = 40
+
+[node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1680044658]
+layout_mode = 1
+anchors_preset = -1
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)

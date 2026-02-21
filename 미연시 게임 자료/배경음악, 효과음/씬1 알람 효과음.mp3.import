@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dn2y8qayqrnt7"
+path="res://.godot/imported/씬1 알람 효과음.mp3-e873f256a91a90bc1f156461915e7af8.mp3str"
+
+[deps]
+
+source_file="res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3"
+dest_files=["res://.godot/imported/씬1 알람 효과음.mp3-e873f256a91a90bc1f156461915e7af8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

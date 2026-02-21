@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cnpum6ab6sytw"
+path="res://.godot/imported/씬8 BGM.mp3-710dd6ecbe278e19fbf77b9ea8209554.mp3str"
+
+[deps]
+
+source_file="res://미연시 게임 자료/배경음악, 효과음/씬8 BGM.mp3"
+dest_files=["res://.godot/imported/씬8 BGM.mp3-710dd6ecbe278e19fbf77b9ea8209554.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

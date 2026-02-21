@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://cq3ueighdsyq5"]
+
+[ext_resource type="Script" uid="uid://c73p778rnfsyw" path="res://scene_1.gd" id="1_nmhtg"]
+[ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_p20re"]
+[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_m2sqd"]
+[ext_resource type="AudioStream" uid="uid://c3otopis4t7if" path="res://미연시 게임 자료/배경음악, 효과음/씬1 BGM.mp3" id="3_nmhtg"]
+[ext_resource type="Script" uid="uid://kuisp8i4jcog" path="res://scene1 dialouge.gd" id="4_tq727"]
+[ext_resource type="AudioStream" uid="uid://dn2y8qayqrnt7" path="res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3" id="5_sprq5"]
+[ext_resource type="Script" uid="uid://p2eut7mtjpo" path="res://scene1 sfx.gd" id="7_b6skf"]
+[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="8_kc8kc"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" unique_id=1111000621]
+script = ExtResource("1_nmhtg")
+scene_music = ExtResource("3_nmhtg")
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=609422763]
+
+[node name="Background (ex)" type="Sprite2D" parent="ParallaxLayer" unique_id=849055789]
+position = Vector2(960, 541.75)
+scale = Vector2(2.4, 2.4410431)
+texture = ExtResource("1_p20re")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=1916725004]
+
+[node name="Control" type="Control" parent="ParallaxLayer/CanvasLayer" unique_id=1521722524]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("4_tq727")
+story_lines = null
+character_names = null
+fade_duration = null
+typing_speed = null
+next_scene_path = "uid://b5ginkxex1tn4"
+start_sfx = ExtResource("5_sprq5")
+
+[node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=340596003]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 544.0
+offset_right = 1896.0
+offset_bottom = 1280.0
+texture = ExtResource("3_m2sqd")
+
+[node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1900948685]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 808.0
+offset_right = 520.0
+offset_bottom = 861.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("8_kc8kc")
+theme_override_font_sizes/font_size = 40
+
+[node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1396668309]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 808.0
+offset_right = 1680.0
+offset_bottom = 1024.0
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("8_kc8kc")
+theme_override_font_sizes/normal_font_size = 40
+
+[node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1228701492]
+layout_mode = 1
+anchors_preset = -1
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="SFXPlayer" type="Node" parent="ParallaxLayer/CanvasLayer/Control" unique_id=95724170]
+script = ExtResource("7_b6skf")
