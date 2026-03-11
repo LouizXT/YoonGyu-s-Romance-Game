@@ -1,4 +1,4 @@
-﻿extends RichTextLabel
+extends RichTextLabel
 
 signal story_finished # 모든 문장이 끝나면 발생하는 신호
 

@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 # 노드 참조 (씬 트리 이름과 정확히 일치해야 함)
 @onready var text_label: RichTextLabel = $DialogueLabel
@@ -20,7 +20,6 @@
 @export_file("*.tscn") var next_scene_path: String 
 @export_group("Audio Settings")
 @export var bgm: AudioStream # 배경음악 파일 넣는 곳
-var bgm_player: AudioStreamPlayer
 
 var current_line_index: int = 0
 var is_animating: bool = false
@@ -48,14 +47,9 @@ func _ready():
 	if background_anim_sprite:
 		background_anim_sprite.modulate.a = 0.0
 		
-	# 배경음악 플레이어 생성 및 재생
+	# SoundManager(오토로드)에서 재생해 씬 전환 후에도 유지
 	if bgm:
-		bgm_player = AudioStreamPlayer.new()
-		add_child(bgm_player)
-		bgm_player.stream = bgm
-		# 대화창 페이드와 무관하게 씬 종료 시점에만 꺼지도록 유지
-		bgm_player.volume_db = -6.0 # 대략 절반 수준
-		bgm_player.play()
+		SoundManager.play_music(bgm)
 
 	# 3. 씬 시작 후 1.5초 대기 후 대사 시작
 	await get_tree().create_timer(1.5).timeout

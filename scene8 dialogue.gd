@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 @onready var text_label: RichTextLabel = $DialogueLabel
 @onready var dialogue_box: TextureRect = $DialogueBox

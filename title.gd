@@ -1,4 +1,4 @@
-﻿extends ParallaxBackground
+extends ParallaxBackground
 
 @export var scene_music: AudioStream
 @export var ui_fade_in_duration: float = 0.8
@@ -8,7 +8,8 @@
 @onready var quit_button: Button = $ParallaxLayer/Button2
 
 func _ready() -> void:
-    if scene_music:
+    # 이미 다른 씬에서 재생 중인 BGM이 있으면 유지
+    if scene_music and not SoundManager.bgm_player.playing:
         SoundManager.play_music(scene_music)
 
     _set_ui_alpha(0.0)
