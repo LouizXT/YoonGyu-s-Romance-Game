@@ -10,17 +10,15 @@ extends Control
 @onready var choice_button_2: Button = $ChoiceContainer/ChoiceButton2
 
 @export var story_lines: Array = [
-	"??.. ?蹂꾩씠??移쒗빐吏湲??섎뱶??..",
-	"?대㉧ 愿쒖갖?쇱꽭??",
-	"??;; 愿쒖갖?꾩슂",
-	"(?덉쭏湲곌쾶 ?먯쓣 怨꾩냽 ?대???",
+	"하… 은별이랑 친해지기 힘드네...",
+	"어머 괜찮으세요??",
+	"아::: 괜찮아요",
 ]
 
 @export var character_names: Array = [
-	"?ㅺ퇋",
-	"?ㅼ꽌",
-	"?ㅺ퇋",
-	"?ㅼ꽌",
+	"윤규",
+	"윤서",
+	"윤규",
 ]
 
 @export var fade_duration: float = 0.6
