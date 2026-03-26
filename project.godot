@@ -28,6 +28,10 @@ SoundManager="*res://SoundManager.gd"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 
+[dotnet]
+
+project/assembly_name="단짠단짠 윤규의 학교생활"
+
 [editor]
 
 movie_writer/fps=120
