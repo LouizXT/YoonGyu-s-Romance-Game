@@ -1,0 +1,146 @@
+extends Control
+
+# 노드 참조 (씬 트리 이름과 정확히 일치해야 함)
+@onready var text_label: RichTextLabel = $DialogueLabel
+@onready var dialogue_box: TextureRect = $DialogueBox
+@onready var black_screen: ColorRect = $BlackScreen
+@onready var character_name_label: Label = $CharacterNameLabel
+
+@export var story_lines: Array = [
+	"이 바보야 진짜 아니야~",
+	"아직도 나를 그⬈⬈렇게 몰라",
+	"에휴 ㅅㅂ",
+	"탁구부나 가야겠다...",
+]
+
+# 각 대사에 해당하는 인물 이름
+@export var character_names: Array = [
+	"범서",
+	"범서",
+	"범서",
+	"범서",
+]
+
+@export var fade_duration: float = 0.6
+@export var typing_speed: float = 0.05
+
+# [중요] 여기에 파일 경로가 반드시 지정되어야 오류가 안 납니다!
+@export_file("*.tscn") var next_scene_path: String 
+
+var current_line_index: int = 0
+var is_animating: bool = false
+var is_active: bool = false
+
+func _ready():
+	# 1. 초기 상태: 대화창 요소들 투명하게
+	dialogue_box.modulate.a = 0.0
+	text_label.modulate.a = 0.0
+	character_name_label.modulate.a = 0.0
+	character_name_label.text = ""
+	self.visible = true # 부모는 켜두되 자식들을 조절
+	
+	if text_label:
+		text_label.bbcode_enabled = true
+		text_label.visible_characters = 0
+
+	# 검은 화면 페이드인 처리
+	if black_screen:
+		black_screen.visible = true
+		black_screen.color = Color(0, 0, 0, 1) # 완전한 검은색으로 시작
+		
+		var tween = get_tree().create_tween()
+		# 1.5초에 걸쳐 투명하게 만듦 (알파값을 0으로)
+		tween.tween_property(black_screen, "color:a", 0.0, 1.5)
+		
+		# 페이드인이 끝날 때까지 대기
+		await tween.finished
+		
+		# 페이드인 완료 후 black_screen을 비활성화하여 마우스 입력을 막지 않도록 함
+		black_screen.visible = false
+		black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		# black_screen이 없는 경우를 대비한 기존 대기 시간
+		await get_tree().create_timer(1.5).timeout
+
+	start_story()
+
+func start_story():
+	# 미리 화자 텍스트 설정 후 함께 페이드인
+	character_name_label.text = character_names[current_line_index]
+	var tween = create_tween()
+	tween.tween_property(dialogue_box, "modulate:a", 1.0, fade_duration)
+	tween.parallel().tween_property(text_label, "modulate:a", 1.0, fade_duration)
+	tween.parallel().tween_property(character_name_label, "modulate:a", 1.0, fade_duration)
+	tween.finished.connect(func():
+		is_active = true
+		_display_current_line()
+	)
+
+func _input(event):
+	if not is_active: return
+	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
+		if is_animating:
+			text_label.visible_characters = -1
+			is_animating = false
+		else:
+			show_next_line()
+
+func _display_current_line():
+	is_animating = true
+	# 화자 텍스트와 대사 설정, 알파 초기화 후 페이드인
+	character_name_label.text = character_names[current_line_index]
+	text_label.text = story_lines[current_line_index]
+	text_label.visible_characters = 0
+	character_name_label.modulate.a = 0.0
+	text_label.modulate.a = 0.0
+	var fade_tween = create_tween()
+	fade_tween.parallel().tween_property(character_name_label, "modulate:a", 1.0, fade_duration)
+	fade_tween.parallel().tween_property(text_label, "modulate:a", 1.0, fade_duration)
+	fade_tween.finished.connect(func():
+		var char_count = text_label.get_total_character_count()
+		var type_tween = create_tween()
+		type_tween.tween_property(text_label, "visible_characters", char_count, char_count * typing_speed)
+		type_tween.finished.connect(func(): is_animating = false)
+	)
+
+func show_next_line():
+	# 현재 라인을 페이드아웃한 뒤 다음 라인으로 전환
+	if current_line_index + 1 < story_lines.size():
+		var fade_tween = create_tween()
+		fade_tween.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+		fade_tween.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+		fade_tween.tween_interval(0.2)
+		fade_tween.finished.connect(func():
+			current_line_index += 1
+			_display_current_line()
+		)
+	else:
+		play_final_sequence()
+
+func play_final_sequence():
+	is_active = false
+	is_animating = true
+	
+	var tween = create_tween()
+	# 대화창, 텍스트, 이름표를 동시에 페이드아웃
+	tween.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
+	tween.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+	tween.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+	
+	tween.tween_interval(0.5)
+	
+	# 검은 화면 암전
+	if black_screen:
+		black_screen.visible = true
+		tween.tween_property(black_screen, "color:a", 1.0, 1.0)
+# 97번 라인부터 시작
+	tween.tween_interval(1.5) # 1.5초 대기
+	tween.tween_callback(func():
+		# 경로가 비어있지 않은지만 확인합니다.
+		if next_scene_path != "res://scenes/scene4.tscn":
+			var error = get_tree().change_scene_to_file(next_scene_path)
+			if error != OK:
+				print("씬 로드 실패: ", next_scene_path)
+		else:
+			print("오류: 인스펙터에서 Next Scene Path를 지정해 주세요!")
+	) # 이 괄호가 func() 블록을 닫아줍니다.

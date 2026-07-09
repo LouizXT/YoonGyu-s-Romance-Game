@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://bq7662u2n7x2k"]
+
+[ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_du4db"]
+[ext_resource type="Script" uid="uid://ran4q5wx5wv1" path="res://scripts/scene_9.gd" id="1_exkqh"]
+[ext_resource type="AudioStream" uid="uid://ct7uuxprif5e0" path="res://미연시 게임 자료/배경음악, 효과음/씬 9 BGM.mp3" id="2_5d2m5"]
+[ext_resource type="Script" uid="uid://diqqf7nt7406u" path="res://scripts/scene9 dialogue.gd" id="2_67522"]
+[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_67522"]
+[ext_resource type="FontFile" uid="uid://dp1354aqf18lq" path="res://미연시 게임 자료/씬 대화창 라벨 폰트.ttf" id="4_qm6rg"]
+[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_qm6rg"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" unique_id=844682809]
+script = ExtResource("1_exkqh")
+scene_music = ExtResource("2_5d2m5")
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=1553608726]
+
+[node name="Background (ex)" type="Sprite2D" parent="ParallaxLayer" unique_id=307089704]
+position = Vector2(960, 541.75)
+scale = Vector2(2.4, 2.4410431)
+texture = ExtResource("1_du4db")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=529443686]
+
+[node name="Control" type="Control" parent="ParallaxLayer/CanvasLayer" unique_id=1650375339]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_67522")
+
+[node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=944916847]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 544.0
+offset_right = 1896.0
+offset_bottom = 1280.0
+texture = ExtResource("3_67522")
+
+[node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=623150994]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 808.0
+offset_right = 520.0
+offset_bottom = 861.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("6_qm6rg")
+theme_override_font_sizes/font_size = 40
+
+[node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1102608027]
+layout_mode = 0
+offset_left = 400.0
+offset_top = 808.0
+offset_right = 1680.0
+offset_bottom = 1024.0
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = ExtResource("6_qm6rg")
+theme_override_font_sizes/normal_font_size = 40
+
+[node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=463731866]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1880.0
+offset_bottom = 1040.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="ChoiceContainer" type="VBoxContainer" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1091214379]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 600.0
+offset_top = 300.0
+offset_right = 1280.0
+offset_bottom = 700.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="ChoiceButton1" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=292297228]
+custom_minimum_size = Vector2(400, 80)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_qm6rg")
+theme_override_font_sizes/font_size = 40
+text = "물을 가져다준다"
+
+[node name="ChoiceButton2" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=785981655]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_qm6rg")
+theme_override_font_sizes/font_size = 40
+text = "무시한다"
