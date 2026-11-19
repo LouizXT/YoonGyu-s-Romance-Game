@@ -89,8 +89,6 @@ func start_story():
 	character_name_label.text = character_names[current_line_index]
 	var tween = create_tween()
 	tween.tween_property(dialogue_box, "modulate:a", 1.0, fade_duration)
-	tween.parallel().tween_property(text_label, "modulate:a", 1.0, fade_duration)
-	tween.parallel().tween_property(character_name_label, "modulate:a", 1.0, fade_duration)
 	tween.finished.connect(func():
 		is_active = true
 		_display_current_line()
