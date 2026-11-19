@@ -5,8 +5,8 @@ extends Control
 @onready var dialogue_box: TextureRect = $DialogueBox
 @onready var black_screen: ColorRect = $BlackScreen
 @onready var background_sprite: Sprite2D = $"../../ParallaxLayer/Sprite2D"
-@onready var background_anim_sprite: Sprite2D = $"../../ParallaxLayer/BackgroundAnim"
-@onready var background_anim_player: AnimationPlayer = $"../../ParallaxLayer/BackgroundAnim/AnimationPlayer"
+# 대사 종료 후 재생하는 학교 영상 (Ogg Theora .ogv만 재생된다)
+@onready var background_video: VideoStreamPlayer = $"../../ParallaxLayer/BackgroundVideo"
 
 @export var story_lines: Array = [
 	"[center]우리 나중에 커서도 꼭 같이 있자![/center]",
@@ -45,8 +45,8 @@ func _ready():
 
 	if background_sprite:
 		background_sprite.modulate.a = 1.0
-	if background_anim_sprite:
-		background_anim_sprite.modulate.a = 0.0
+	if background_video:
+		background_video.modulate.a = 0.0
 		
 	# SoundManager(오토로드)에서 재생해 씬 전환 후에도 유지
 	if bgm:
@@ -121,29 +121,23 @@ func _on_dialogue_hidden():
 		delay_tween.finished.connect(_play_background_animation)
 
 func _play_background_animation():
-	if background_anim_sprite:
+	if background_video and background_video.stream:
+		# 첫 프레임을 띄운 상태로 멈춰 두고 페이드인한 뒤 재생한다 (빈 화면이 페이드인되지 않도록)
+		background_video.play()
+		await get_tree().process_frame
+		await get_tree().process_frame
+		background_video.paused = true
 		var fade_in_tween = create_tween()
-		fade_in_tween.tween_property(background_anim_sprite, "modulate:a", 1.0, fade_duration)
+		fade_in_tween.tween_property(background_video, "modulate:a", 1.0, fade_duration)
 		fade_in_tween.finished.connect(_start_background_animation)
-	else:
-		_start_background_animation()
-
-func _start_background_animation():
-	if background_anim_player:
-		if background_anim_player.has_animation("background_sfx"):
-			background_anim_player.play("background_sfx")
-		else:
-			var names := background_anim_player.get_animation_list()
-			if names.size() > 0:
-				background_anim_player.play(names[0])
-			else:
-				_finish_scene_transition()
-				return
-		background_anim_player.animation_finished.connect(_on_background_animation_finished, CONNECT_ONE_SHOT)
 	else:
 		_finish_scene_transition()
 
-func _on_background_animation_finished(_anim_name: StringName):
+func _start_background_animation():
+	background_video.finished.connect(_on_background_video_finished, CONNECT_ONE_SHOT)
+	background_video.paused = false
+
+func _on_background_video_finished():
 	_finish_scene_transition()
 
 func _finish_scene_transition():
