@@ -13,7 +13,7 @@ script = ExtResource("1_3xoar")
 [node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer" unique_id=949886107]
 position = Vector2(960.0001, 540)
 scale = Vector2(0.6911447, 0.69690716)
-modulate = Color(2.02, 1.83, 1.70, 1)
+modulate = Color(1.506, 1.505, 1.528, 1)
 texture = ExtResource("2_3xoar")
 
 [node name="Label" type="Label" parent="ParallaxLayer" unique_id=378360715]
