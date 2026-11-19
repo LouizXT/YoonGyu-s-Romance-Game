@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://bmso3fl4o0udn"]
 
-[ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_q2wkv"]
 [ext_resource type="Script" uid="uid://cse22e3ryu0bo" path="res://scripts/scene_4_2.gd" id="1_wld4i"]
 [ext_resource type="Script" uid="uid://h640s6rd2noq" path="res://scripts/stage4-2 dialogue.gd" id="2_6uqgp"]
 [ext_resource type="AudioStream" uid="uid://damrl1a5xt2m7" path="res://미연시 게임 자료/배경음악, 효과음/씬4 BGM.mp3" id="2_spi16"]
+[ext_resource type="Texture2D" uid="uid://igt1o4a32x1w" path="res://미연시 게임 자료/배경/교실2.png" id="3_q2wkv"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_spi16"]
 [ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_q2wkv"]
 
@@ -14,9 +14,9 @@ scene_music = ExtResource("2_spi16")
 [node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=1199298381]
 
 [node name="Background (ex)" type="Sprite2D" parent="ParallaxLayer" unique_id=65947854]
-position = Vector2(960, 541.75)
-scale = Vector2(2.4, 2.4410431)
-texture = ExtResource("1_q2wkv")
+position = Vector2(952, 616)
+scale = Vector2(0.367, 0.373)
+texture = ExtResource("3_q2wkv")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=1673951989]
 
