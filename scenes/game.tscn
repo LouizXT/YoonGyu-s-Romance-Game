@@ -1,53 +1,11 @@
 [gd_scene format=3 uid="uid://cb76b7lwqmd5n"]
 
 [ext_resource type="Texture2D" uid="uid://dw70nakpmfit" path="res://미연시 게임 자료/배경/배경화면.png" id="1_80nbo"]
-[ext_resource type="Texture2D" uid="uid://pjypx880uw28" path="res://videos/frames2/wonjun_sheet.png" id="2_ryrav"]
+[ext_resource type="VideoStream" uid="uid://c53bvygtxnmr1" path="res://videos/prologue_school.ogv" id="2_ryrav"]
 [ext_resource type="Script" uid="uid://bbfttnpv4mcif" path="res://scripts/control.gd" id="4_eow3j"]
 [ext_resource type="AudioStream" uid="uid://caqskn3cu0paq" path="res://미연시 게임 자료/배경음악, 효과음/프롤로그 BGM.mp3" id="4_j5wjh"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="6_ryrav"]
 [ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="8_j5wjh"]
-
-[sub_resource type="Animation" id="Animation_ryrav"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [0]
-}
-
-[sub_resource type="Animation" id="Animation_eow3j"]
-resource_name = "background"
-length = 5.0
-
-[sub_resource type="Animation" id="Animation_j5wjh"]
-resource_name = "background_sfx"
-length = 5.0
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".:frame")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 5),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [0, 298]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_j5wjh"]
-_data = {
-&"RESET": SubResource("Animation_ryrav"),
-&"background": SubResource("Animation_eow3j"),
-&"background_sfx": SubResource("Animation_j5wjh")
-}
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1341470131]
 
@@ -61,15 +19,12 @@ texture = ExtResource("1_80nbo")
 
 [node name="Node" type="Node" parent="ParallaxLayer" unique_id=1864992268]
 
-[node name="BackgroundAnim" type="Sprite2D" parent="ParallaxLayer" unique_id=46082366]
-position = Vector2(960, 540.5)
-scale = Vector2(4, 3.9962964)
-texture = ExtResource("2_ryrav")
-hframes = 10
-vframes = 30
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="ParallaxLayer/BackgroundAnim" unique_id=1694220715]
-libraries/ = SubResource("AnimationLibrary_j5wjh")
+[node name="BackgroundVideo" type="VideoStreamPlayer" parent="ParallaxLayer" unique_id=46082366]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+stream = ExtResource("2_ryrav")
+expand = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=763735432]
 
