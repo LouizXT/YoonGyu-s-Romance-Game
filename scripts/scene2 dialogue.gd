@@ -48,6 +48,8 @@ extends Control
 var current_line_index: int = 0
 var is_animating: bool = false
 var is_active: bool = false
+var is_transitioning: bool = false # 대사 전환(페이드) 중에는 입력을 무시한다
+var type_tween: Tween # 진행 중인 페이드인+타이핑 트윈 (스킵 시 즉시 끝내기 위해 보관)
 
 func _ready():
 	# 1. 초기 상태: 대화창과 텍스트는 투명하게
@@ -86,15 +88,23 @@ func start_story():
 	_display_current_line()
 
 func _input(event):
-	if not is_active: return
-	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
+	if not is_active or is_transitioning: return
+	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		if is_animating:
-			text_label.visible_characters = -1
-			is_animating = false
+			_skip_typing()
 		else:
 			show_next_line()
 
+# 타이핑 중 입력: 타이핑 트윈을 끝까지 즉시 진행시켜 대사 전체를 보여준다.
+# finished 콜백은 여기서 한 번만 실행되고, 끝난 트윈이 나중에 값을 다시 덮어쓰지 않는다.
+func _skip_typing():
+	if type_tween and type_tween.is_valid():
+		type_tween.custom_step(9999.0)
+	text_label.visible_characters = -1
+	is_animating = false
+
 func _display_current_line():
+	is_transitioning = false # 새 대사 시작: 다시 입력(스킵)을 받는다
 	is_animating = true
 	
 	# 두 번째 대사(인덱스 1)일 때 효과음 재생
@@ -107,6 +117,7 @@ func _display_current_line():
 	text_label.visible_characters = 0
 	
 	var tween = create_tween()
+	type_tween = tween
 	
 	# 대화창 및 텍스트 페이드 연출 로직
 	if current_line_index == 0 or current_line_index >= 6:
@@ -122,6 +133,7 @@ func _display_current_line():
 	tween.finished.connect(func(): is_animating = false)
 
 func show_next_line():
+	is_transitioning = true # 다음 대사가 시작될 때까지 입력 무시
 	current_line_index += 1
 	if current_line_index == 6:
 		# 6번째 대사(인덱스 6)로 넘어가는 시점에 암전

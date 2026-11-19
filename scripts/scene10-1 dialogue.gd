@@ -84,6 +84,8 @@ var bgm_player: AudioStreamPlayer
 var current_line_index: int = 0
 var is_animating: bool = false
 var is_active: bool = false
+var is_transitioning: bool = false # 대사 전환(페이드) 중에는 입력을 무시한다
+var type_tween: Tween # 진행 중인 타이핑 트윈 (스킵 시 즉시 끝내기 위해 보관)
 var has_mid_pause_played: bool = false
 var has_mid_pause_played_2: bool = false
 var has_mid_pause_played_3: bool = false
@@ -141,15 +143,23 @@ func start_story():
 	)
 
 func _input(event):
-	if not is_active: return
-	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed):
+	if not is_active or is_transitioning: return
+	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		if is_animating:
-			text_label.visible_characters = -1
-			is_animating = false
+			_skip_typing()
 		else:
 			show_next_line()
 
+# 타이핑 중 입력: 타이핑 트윈을 끝까지 즉시 진행시켜 대사 전체를 보여준다.
+# finished 콜백은 여기서 한 번만 실행되고, 끝난 트윈이 나중에 값을 다시 덮어쓰지 않는다.
+func _skip_typing():
+	if type_tween and type_tween.is_valid():
+		type_tween.custom_step(9999.0)
+	text_label.visible_characters = -1
+	is_animating = false
+
 func _display_current_line():
+	is_transitioning = true
 	is_animating = true
 	# 화자 텍스트와 대사 설정, 알파 초기화 후 페이드인
 	character_name_label.text = character_names[current_line_index]
@@ -162,12 +172,14 @@ func _display_current_line():
 	fade_tween.parallel().tween_property(text_label, "modulate:a", 1.0, fade_duration)
 	fade_tween.finished.connect(func():
 		var char_count = text_label.get_total_character_count()
-		var type_tween = create_tween()
+		is_transitioning = false # 타이핑 시작: 다시 입력(스킵)을 받는다
+		type_tween = create_tween()
 		type_tween.tween_property(text_label, "visible_characters", char_count, char_count * typing_speed)
 		type_tween.finished.connect(func(): is_animating = false)
 	)
 
 func show_next_line():
+	is_transitioning = true # 다음 대사가 타이핑을 시작할 때까지 입력 무시
 	# 현재 라인을 페이드아웃한 뒤 다음 라인으로 전환
 	if current_line_index + 1 < story_lines.size():
 		if (current_line_index == 1 and not has_mid_pause_played) \
@@ -214,7 +226,8 @@ func play_mid_pause_then_resume():
 	pause_tween.finished.connect(func():
 		is_active = true
 		var char_count = text_label.get_total_character_count()
-		var type_tween = create_tween()
+		is_transitioning = false # 타이핑 시작: 다시 입력(스킵)을 받는다
+		type_tween = create_tween()
 		type_tween.tween_property(text_label, "visible_characters", char_count, char_count * typing_speed)
 		type_tween.finished.connect(func(): is_animating = false)
 	)
