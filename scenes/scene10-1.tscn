@@ -24,6 +24,7 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("3_jmhrq")
+next_scene_path = "uid://cdgqx14nh34ns"
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=880293697]
 layout_mode = 0
