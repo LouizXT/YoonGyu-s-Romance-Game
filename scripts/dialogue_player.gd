@@ -59,6 +59,10 @@ var is_transitioning := false
 var is_choosing := false
 var is_leaving := false
 var type_tween: Tween
+## ChoiceContainer 의 버튼들. pressed 는 _ready 에서 한 번만 버튼 번호로 연결한다
+var choice_buttons: Array[Button] = []
+## 지금 버튼에 걸려 있는 선택지. 고르는 즉시 비워서 같은 프레임의 두 번째 입력을 무시한다
+var offered_responses: Array = []
 
 
 func _ready() -> void:
@@ -71,6 +75,10 @@ func _ready() -> void:
 	if choice_container:
 		choice_container.visible = false
 		choice_container.modulate.a = 0.0
+		for child in choice_container.get_children():
+			if child is Button:
+				child.pressed.connect(_on_choice_pressed.bind(choice_buttons.size()))
+				choice_buttons.append(child)
 
 	if black_screen:
 		black_screen.visible = true
@@ -205,7 +213,7 @@ func _display_line() -> void:
 ## 선택지: 씬에 있는 ChoiceContainer 의 버튼에 대본의 선택지 문구를 채운다.
 func _show_choices() -> void:
 	is_choosing = true
-	var buttons: Array = choice_container.get_children().filter(func(n): return n is Button)
+	offered_responses = []
 	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed)
 
 	var out := create_tween()
@@ -214,12 +222,12 @@ func _show_choices() -> void:
 	out.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
 	await out.finished
 
-	for i in buttons.size():
-		var button: Button = buttons[i]
+	for i in choice_buttons.size():
+		var button: Button = choice_buttons[i]
 		button.visible = i < responses.size()
 		if button.visible:
 			button.text = responses[i].text
-			button.pressed.connect(_on_choice_selected.bind(responses[i]), CONNECT_ONE_SHOT)
+	offered_responses = responses
 	choice_container.visible = true
 	create_tween().tween_property(choice_container, "modulate:a", 1.0, fade_duration)
 
@@ -228,9 +236,15 @@ func _show_choices() -> void:
 		SoundManager.fade_out_sfx(choice_audio_fade)
 
 
-func _on_choice_selected(response: DialogueResponse) -> void:
-	if not is_choosing or is_leaving:
+func _on_choice_pressed(index: int) -> void:
+	if not is_choosing or is_leaving or index >= offered_responses.size():
 		return
+	var response: DialogueResponse = offered_responses[index]
+	# await 전에 바로 선택을 끝내, 같은 프레임에 들어온 다른 버튼 입력은 무시한다.
+	# 선택지가 사라지는 동안 클릭이 대사를 넘기지 않도록 is_transitioning 으로 막는다.
+	offered_responses = []
+	is_choosing = false
+	is_transitioning = true
 	var target := response.get_tag_value("goto")
 	if target != "":
 		_change_scene(target)
@@ -240,7 +254,6 @@ func _on_choice_selected(response: DialogueResponse) -> void:
 	out.tween_property(choice_container, "modulate:a", 0.0, fade_duration)
 	await out.finished
 	choice_container.visible = false
-	is_choosing = false
 	is_active = true
 	_advance(response.next_id)
 
