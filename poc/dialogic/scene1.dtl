@@ -1,0 +1,10 @@
+[background arg="res://미연시 게임 자료/배경/윤규 방 사진.png" fade="1.5"]
+audio music "res://미연시 게임 자료/배경음악, 효과음/씬1 BGM.mp3" [fade="1.0" volume="-6.0"]
+audio "res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3" [volume="-14.0"]
+[wait time="8.9"]
+yungyu: 아 시발 꿈
+mom: 윤규야 언제까지 잘거야! 이제 고등학생도 됐는데 부지런하..
+yungyu: 아 알았어요!! 일어날게요
+yungyu: 오랜만에 꾸는 꿈이었는데..
+yungyu: 다녀오겠습니다.
+set {scene1_done} = true
