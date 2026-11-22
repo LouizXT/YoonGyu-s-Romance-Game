@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://b683iyxjr66wn" path="res://scripts/scene_7.gd" id="1_dikqj"]
 [ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_emnvo"]
-[ext_resource type="Script" uid="uid://c7kqy14k257f4" path="res://scripts/scene7 dialogue.gd" id="2_emnvo"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="2_emnvo"]
+[ext_resource type="Resource" uid="uid://5futdyydomti" path="res://dialogue/scene7.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://jot5pjk4655p" path="res://미연시 게임 자료/배경음악, 효과음/씬7 BGM.mp3" id="2_un8xj"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_dikqj"]
 [ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_un8xj"]
@@ -26,6 +27,7 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("2_emnvo")
+dialogue_resource = ExtResource("dlg_script")
 next_scene_path = "uid://cwx04ahn0a356"
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=235360136]

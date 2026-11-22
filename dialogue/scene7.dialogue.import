@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://5futdyydomti"
+path="res://.godot/imported/scene7.dialogue-4d5e010c060c16d3a8adb6447d5d644b.tres"
+
+[deps]
+
+source_file="res://dialogue/scene7.dialogue"
+dest_files=["res://.godot/imported/scene7.dialogue-4d5e010c060c16d3a8adb6447d5d644b.tres"]
+
+[params]
+
+defaults=true

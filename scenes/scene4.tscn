@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://d0ek0vvrosbrv"]
 
 [ext_resource type="Script" uid="uid://cswahfjeo7gv1" path="res://scripts/scene_4.gd" id="1_7t0kf"]
-[ext_resource type="Script" uid="uid://dtqg4ao5bqsyx" path="res://scripts/scene4 dialogue.gd" id="2_62ako"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="2_62ako"]
+[ext_resource type="Resource" uid="uid://beqdq5pny1be7" path="res://dialogue/scene4.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://damrl1a5xt2m7" path="res://미연시 게임 자료/배경음악, 효과음/씬4 BGM.mp3" id="2_gm8ej"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_1ikc6"]
 [ext_resource type="Texture2D" uid="uid://igt1o4a32x1w" path="res://미연시 게임 자료/배경/교실2.png" id="3_7t0kf"]
@@ -28,9 +29,13 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("2_62ako")
-choice_1_scene_path = "uid://dscm4vcq87p7k"
-choice_2_scene_path = "uid://bmso3fl4o0udn"
-nice_sfx = ExtResource("5_gm8ej")
+dialogue_resource = ExtResource("dlg_script")
+intro_box_first = false
+sfx_by_tag = {
+"nice": ExtResource("5_gm8ej")
+}
+choice_audio_fade = 2.0
+use_sound_manager_fade = true
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=2037235249]
 layout_mode = 0
