@@ -28,13 +28,19 @@ Dialogic="*uid://ds2q0uclmolvu"
 [dialogic]
 
 directories/dch_directory={
+"beomseo": "res://poc/dialogic/characters/beomseo.dch",
+"eunbyeol": "res://poc/dialogic/characters/eunbyeol.dch",
+"eunwoo": "res://poc/dialogic/characters/eunwoo.dch",
 "mom": "res://poc/dialogic/characters/mom.dch",
+"seungho": "res://poc/dialogic/characters/seungho.dch",
 "yungyu": "res://poc/dialogic/characters/yungyu.dch"
 }
 directories/dtl_directory={
-"scene1": "res://poc/dialogic/scene1.dtl"
+"scene1": "res://poc/dialogic/scene1.dtl",
+"scene4": "res://poc/dialogic/scene4.dtl"
 }
 variables={
+"club_guess": "",
 "scene1_done": false
 }
 layout/style_directory={}
@@ -44,6 +50,7 @@ layout/style_directory={}
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
 
 [dotnet]
 
@@ -70,4 +77,4 @@ dialogic_default_action={
 
 [internationalization]
 
-locale/translations_pot_files=PackedStringArray("res://poc/dialogue_manager/scene1.dialogue")
+locale/translations_pot_files=PackedStringArray("res://poc/dialogue_manager/scene1.dialogue", "res://poc/dialogue_manager/scene4.dialogue")

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_m2sqd"]
 [ext_resource type="AudioStream" uid="uid://c3otopis4t7if" path="res://미연시 게임 자료/배경음악, 효과음/씬1 BGM.mp3" id="3_nmhtg"]
 [ext_resource type="Texture2D" uid="uid://tlfqwuw3nr06" path="res://미연시 게임 자료/배경/윤규 방 사진.png" id="3_sprq5"]
-[ext_resource type="Script" path="res://poc/dialogue_manager/scene1_dm.gd" id="4_tq727"]
+[ext_resource type="Script" path="res://poc/dialogue_manager/dm_player.gd" id="4_tq727"]
 [ext_resource type="Resource" path="res://poc/dialogue_manager/scene1.dialogue" id="9_dlg"]
 [ext_resource type="AudioStream" uid="uid://dn2y8qayqrnt7" path="res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3" id="5_sprq5"]
 [ext_resource type="Script" uid="uid://p2eut7mtjpo" path="res://scripts/scene1 sfx.gd" id="7_b6skf"]

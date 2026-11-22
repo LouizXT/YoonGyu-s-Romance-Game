@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://poc/dialogic/scene1_dialogic.gd" id="1_dlg"]
+[ext_resource type="Script" path="res://poc/dialogic/dialogic_player.gd" id="1_dlg"]
 
 [node name="Scene1Dialogic" type="Node"]
 script = ExtResource("1_dlg")

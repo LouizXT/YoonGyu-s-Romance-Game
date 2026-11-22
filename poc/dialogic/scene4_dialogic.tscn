@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://poc/dialogic/dialogic_player.gd" id="1_dlg"]
+
+[node name="Scene4Dialogic" type="Node"]
+script = ExtResource("1_dlg")
+timeline_path = "res://poc/dialogic/scene4.dtl"
+next_scene_path = "res://scenes/scene5.tscn"
