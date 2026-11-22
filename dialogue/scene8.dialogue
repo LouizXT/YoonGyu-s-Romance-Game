@@ -1,0 +1,11 @@
+~ start
+
+윤규: 하… 은별이랑 친해지기 힘드네...
+윤서: 어머 괜찮으세요??
+윤규: 아::: 괜찮아요
+=> choices
+
+~ choices
+
+- 같이 교과서를 치운다 [#goto=res://scenes/scene8-1.tscn]
+- 무시하고 간다 [#goto=res://scenes/scene8-2.tscn]

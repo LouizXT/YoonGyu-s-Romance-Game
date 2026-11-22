@@ -3,7 +3,8 @@
 [ext_resource type="Script" uid="uid://crovlnerxoncj" path="res://scripts/scene_2.gd" id="1_2ukta"]
 [ext_resource type="Texture2D" uid="uid://dw70nakpmfit" path="res://미연시 게임 자료/배경/배경화면.png" id="3_64ein"]
 [ext_resource type="AudioStream" uid="uid://duqp171cpqnq1" path="res://미연시 게임 자료/배경음악, 효과음/씬2 BGM.mp3" id="3_nfnsu"]
-[ext_resource type="Script" uid="uid://d24wwkpgwf6vd" path="res://scripts/scene2 dialogue.gd" id="4_64ein"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="4_64ein"]
+[ext_resource type="Resource" uid="uid://bkg4ripn36t37" path="res://dialogue/scene2.dialogue" id="dlg_script"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="5_vuhtq"]
 [ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_64ein"]
 
@@ -29,12 +30,14 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("4_64ein")
-story_lines = null
-character_names = null
-fade_duration = null
-typing_speed = null
-next_scene_path = null
-danger_sfx = SubResource("AudioStreamMP3_64ein")
+dialogue_resource = ExtResource("dlg_script")
+next_scene_path = "res://scenes/scene3.tscn"
+line_gap = 0.5
+intro_box_first = false
+sfx_by_tag = {
+"danger": SubResource("AudioStreamMP3_64ein")
+}
+sfx_volume = 0.2
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1963166163]
 layout_mode = 0

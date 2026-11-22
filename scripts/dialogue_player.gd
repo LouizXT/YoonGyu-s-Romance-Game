@@ -1,0 +1,286 @@
+extends Control
+## 모든 대사 씬이 함께 쓰는 대사 재생기 (#51).
+## 대사·화자·선택지는 dialogue/*.dialogue 대본에 있고, 이 스크립트는 화면에 보여 주는 일만 한다.
+## 씬마다 다른 연출 시간은 아래 @export 값으로 씬 파일에서 맞춘다.
+##
+## 대본에서 쓸 수 있는 연출 태그 (그 대사를 보여 주기 직전에 적용):
+##   [#sfx=이름]        sfx_by_tag[이름] 효과음 재생
+##   [#box_fade=초]     대화창을 내리고 '초'만큼 쉬었다가 다시 올림 (장면 전환)
+##   [#blackout]        대화창을 내리고 화면을 검게 덮은 뒤(회상) 다시 올림. 검은 화면은 대화창 뒤에 남는다
+## 선택지 태그:
+##   - 선택지 문구 [#goto=res://scenes/씬.tscn]   고르면 그 씬으로 바로 이동
+
+@onready var text_label: RichTextLabel = $DialogueLabel
+@onready var character_name_label: Label = $CharacterNameLabel
+@onready var dialogue_box: TextureRect = $DialogueBox
+@onready var black_screen: ColorRect = get_node_or_null("BlackScreen")
+@onready var choice_container: Control = get_node_or_null("ChoiceContainer")
+
+@export var dialogue_resource: DialogueResource
+@export var start_title: String = "start"
+@export_file("*.tscn") var next_scene_path: String
+
+@export_group("Timing")
+@export var fade_duration: float = 0.6
+@export var typing_speed: float = 0.05
+## 대사가 바뀔 때 이전 대사를 지우는 시간
+@export var line_fade_out: float = 0.6
+## 이전 대사를 지운 뒤 다음 대사까지 쉬는 시간
+@export var line_gap: float = 0.2
+## true: 대화창이 먼저 올라온 뒤 첫 대사가 나온다. false: 대화창과 첫 대사가 함께 나온다
+@export var intro_box_first: bool = true
+## 마지막 대사 뒤: 대화창을 내리고 암전 전까지 쉬는 시간
+@export var end_pause_before_black: float = 0.5
+## 마지막 대사 뒤: 암전 시간
+@export var end_black_duration: float = 1.0
+## 마지막 대사 뒤: 암전 후 다음 씬까지 쉬는 시간
+@export var end_pause_after_black: float = 1.5
+
+@export_group("Audio")
+## 대사 시작 전에 한 번 재생하고 그 길이만큼 기다리는 효과음 (Scene 1 알람)
+@export var start_sfx: AudioStream
+## [#sfx=이름] 태그로 재생할 효과음
+@export var sfx_by_tag: Dictionary = {}
+## [#sfx] 효과음 볼륨 (SoundManager.play_sfx 의 volume)
+@export var sfx_volume: float = 0.3
+## 0보다 크면 선택지가 나올 때 BGM·효과음을 이 시간 동안 줄인다 (Scene 4)
+@export var choice_audio_fade: float = 0.0
+
+@export_group("Scene Change")
+## true: 다음 씬으로 갈 때 SoundManager.change_scene_with_fade 를 쓴다
+@export var use_sound_manager_fade: bool = false
+## 다음 씬을 이 대본 제목부터 시작시킨다 (예: 10-2 → 10 의 "choices")
+@export var next_start_title: String = ""
+
+var current_line: DialogueLine
+var is_active := false
+var is_animating := false
+var is_transitioning := false
+var is_choosing := false
+var is_leaving := false
+var type_tween: Tween
+## ChoiceContainer 의 버튼들. pressed 는 _ready 에서 한 번만 버튼 번호로 연결한다
+var choice_buttons: Array[Button] = []
+## 지금 버튼에 걸려 있는 선택지. 고르는 즉시 비워서 같은 프레임의 두 번째 입력을 무시한다
+var offered_responses: Array = []
+
+
+func _ready() -> void:
+	dialogue_box.modulate.a = 0.0
+	text_label.modulate.a = 0.0
+	character_name_label.modulate.a = 0.0
+	character_name_label.text = ""
+	text_label.bbcode_enabled = true
+	text_label.visible_characters = 0
+	if choice_container:
+		choice_container.visible = false
+		choice_container.modulate.a = 0.0
+		for child in choice_container.get_children():
+			if child is Button:
+				child.pressed.connect(_on_choice_pressed.bind(choice_buttons.size()))
+				choice_buttons.append(child)
+
+	if black_screen:
+		black_screen.visible = true
+		black_screen.color = Color(0, 0, 0, 1)
+		var tween := create_tween()
+		tween.tween_property(black_screen, "color:a", 0.0, 1.5)
+		await tween.finished
+		black_screen.visible = false
+		black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		await get_tree().create_timer(1.5).timeout
+
+	if start_sfx:
+		SoundManager.play_sfx(start_sfx)
+		await get_tree().create_timer(start_sfx.get_length()).timeout
+
+	var title := SoundManager.take_start_title(start_title)
+	var first_line: DialogueLine = await _get_line(title)
+	if first_line == null:
+		_play_final_sequence()
+		return
+	current_line = first_line
+	if _is_choice_only(current_line):
+		_show_choices()
+		return
+
+	if intro_box_first:
+		character_name_label.text = current_line.character
+		var intro := create_tween()
+		intro.tween_property(dialogue_box, "modulate:a", 1.0, fade_duration)
+		await intro.finished
+	is_active = true
+	_display_line()
+
+
+func _get_line(key: String) -> DialogueLine:
+	return await DialogueManager.get_next_dialogue_line(dialogue_resource, key, [self])
+
+
+## 대사 없이 선택지만 있는 줄 (선택지 제목으로 바로 시작할 때)
+func _is_choice_only(line: DialogueLine) -> bool:
+	return line.responses.size() > 0 and line.text.strip_edges() == ""
+
+
+func _input(event: InputEvent) -> void:
+	if not is_active or is_transitioning or is_choosing or is_leaving:
+		return
+	if event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		if is_animating:
+			_skip_typing()
+		elif current_line.responses.size() > 0:
+			_show_choices()
+		else:
+			_advance(current_line.next_id)
+
+
+## 타이핑 중 입력: 타이핑을 끝까지 즉시 진행시켜 대사 전체를 보여 준다.
+func _skip_typing() -> void:
+	if type_tween and type_tween.is_valid():
+		type_tween.custom_step(9999.0)
+	text_label.visible_characters = -1
+	is_animating = false
+
+
+func _advance(next_id: String) -> void:
+	is_transitioning = true
+	var next_line: DialogueLine = await _get_line(next_id)
+	if next_line == null:
+		_play_final_sequence()
+		return
+	if _is_choice_only(next_line):
+		current_line = next_line
+		_show_choices()
+		return
+
+	var out := create_tween()
+	if next_line.has_tag("blackout"):
+		is_active = false
+		out.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
+		out.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+		out.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+		out.tween_interval(0.5)
+		if black_screen:
+			# 검은 화면을 대화창 뒤로 보내 회상 동안 배경만 가린다
+			black_screen.visible = true
+			black_screen.get_parent().move_child(black_screen, 0)
+			out.tween_property(black_screen, "color:a", 1.0, 1.0)
+		out.tween_interval(1.5)
+	elif next_line.has_tag("box_fade"):
+		is_active = false
+		out.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
+		out.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+		out.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+		out.tween_interval(float(next_line.get_tag_value("box_fade")))
+	else:
+		out.parallel().tween_property(text_label, "modulate:a", 0.0, line_fade_out)
+		out.parallel().tween_property(character_name_label, "modulate:a", 0.0, line_fade_out)
+		out.tween_interval(line_gap)
+	await out.finished
+
+	is_active = true
+	current_line = next_line
+	_display_line()
+
+
+func _display_line() -> void:
+	is_transitioning = true
+	is_animating = true
+	character_name_label.text = current_line.character
+	text_label.text = current_line.text
+	text_label.visible_characters = 0
+
+	var sfx_key := current_line.get_tag_value("sfx")
+	if sfx_key != "" and sfx_by_tag.has(sfx_key):
+		SoundManager.play_sfx(sfx_by_tag[sfx_key], 1.0, sfx_volume)
+
+	var tween := create_tween()
+	if dialogue_box.modulate.a < 0.1:
+		tween.parallel().tween_property(dialogue_box, "modulate:a", 1.0, fade_duration)
+	tween.parallel().tween_property(character_name_label, "modulate:a", 1.0, fade_duration)
+	tween.parallel().tween_property(text_label, "modulate:a", 1.0, fade_duration)
+	await tween.finished
+
+	# 대사가 다 올라온 뒤 타이핑을 시작하고, 이때부터 입력(스킵)을 받는다
+	is_transitioning = false
+	var char_count := text_label.get_total_character_count()
+	type_tween = create_tween()
+	type_tween.tween_property(text_label, "visible_characters", char_count, char_count * typing_speed)
+	type_tween.finished.connect(func(): is_animating = false)
+
+
+## 선택지: 씬에 있는 ChoiceContainer 의 버튼에 대본의 선택지 문구를 채운다.
+func _show_choices() -> void:
+	is_choosing = true
+	offered_responses = []
+	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed)
+
+	var out := create_tween()
+	out.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
+	out.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+	out.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+	await out.finished
+
+	for i in choice_buttons.size():
+		var button: Button = choice_buttons[i]
+		button.visible = i < responses.size()
+		if button.visible:
+			button.text = responses[i].text
+	offered_responses = responses
+	choice_container.visible = true
+	create_tween().tween_property(choice_container, "modulate:a", 1.0, fade_duration)
+
+	if choice_audio_fade > 0.0:
+		SoundManager.set_bgm_volume(0.0, choice_audio_fade)
+		SoundManager.fade_out_sfx(choice_audio_fade)
+
+
+func _on_choice_pressed(index: int) -> void:
+	if not is_choosing or is_leaving or index >= offered_responses.size():
+		return
+	var response: DialogueResponse = offered_responses[index]
+	# await 전에 바로 선택을 끝내, 같은 프레임에 들어온 다른 버튼 입력은 무시한다.
+	# 선택지가 사라지는 동안 클릭이 대사를 넘기지 않도록 is_transitioning 으로 막는다.
+	offered_responses = []
+	is_choosing = false
+	is_transitioning = true
+	var target := response.get_tag_value("goto")
+	if target != "":
+		_change_scene(target)
+		return
+	# 대본 안에서 이어지는 선택지
+	var out := create_tween()
+	out.tween_property(choice_container, "modulate:a", 0.0, fade_duration)
+	await out.finished
+	choice_container.visible = false
+	is_active = true
+	_advance(response.next_id)
+
+
+func _play_final_sequence() -> void:
+	is_active = false
+	is_leaving = true
+	var tween := create_tween()
+	tween.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
+	tween.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
+	tween.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+	tween.tween_interval(end_pause_before_black)
+	if black_screen:
+		tween.tween_callback(func(): black_screen.visible = true)
+		tween.tween_property(black_screen, "color:a", 1.0, end_black_duration)
+	tween.tween_interval(end_pause_after_black)
+	tween.tween_callback(func(): _change_scene(next_scene_path))
+
+
+func _change_scene(path: String) -> void:
+	is_leaving = true
+	if path == "":
+		push_warning("dialogue_player: next_scene_path 가 비어 있습니다 (%s)" % name)
+		return
+	if next_start_title != "":
+		SoundManager.next_start_title = next_start_title
+	if use_sound_manager_fade:
+		SoundManager.change_scene_with_fade(path)
+	else:
+		get_tree().change_scene_to_file(path)

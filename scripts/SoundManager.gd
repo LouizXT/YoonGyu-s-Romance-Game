@@ -3,7 +3,8 @@ extends Node
 var bgm_player: AudioStreamPlayer
 var fade_layer: CanvasLayer
 var color_rect: ColorRect
-var skip_to_scene10_choices: bool = false
+## 다음 대사 씬을 대본의 이 제목부터 시작시킨다 (예: 10-2 → 10 의 "choices"). 한 번 쓰면 비운다.
+var next_start_title: String = ""
 var bgm_volume_tween: Tween
 
 const SILENT_DB: float = -80.0
@@ -110,3 +111,9 @@ func change_scene_with_fade(scene_path: String):
 	# 페이드 인 (화면 밝아짐)
 	var fade_in_tween = create_tween()
 	fade_in_tween.tween_property(color_rect, "color:a", 0.0, 0.5)
+
+# 대사 씬이 시작할 대본 제목을 돌려준다. next_start_title 이 있으면 그것을 쓰고 비운다.
+func take_start_title(default_title: String) -> String:
+	var title := next_start_title if next_start_title != "" else default_title
+	next_start_title = ""
+	return title

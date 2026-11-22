@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://clf8bu22pijsl"
+path="res://.godot/imported/scene8-2.dialogue-a65fcb565946e63a58cbf8d38b411925.tres"
+
+[deps]
+
+source_file="res://dialogue/scene8-2.dialogue"
+dest_files=["res://.godot/imported/scene8-2.dialogue-a65fcb565946e63a58cbf8d38b411925.tres"]
+
+[params]
+
+defaults=true
