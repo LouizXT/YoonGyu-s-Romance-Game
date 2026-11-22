@@ -4,6 +4,9 @@ var bgm_player: AudioStreamPlayer
 var fade_layer: CanvasLayer
 var color_rect: ColorRect
 var skip_to_scene10_choices: bool = false
+var bgm_volume_tween: Tween
+
+const SILENT_DB: float = -80.0
 
 func _ready():
 	# 1. 배경음악 플레이어 설정
@@ -31,12 +34,17 @@ func play_music(music_stream: AudioStream):
 	bgm_player.play()
 
 # 배경음악 볼륨 조절 (페이드 기능 포함)
+# linear_to_db(0.0)은 -inf라서 트윈 중간값이 NaN이 된다. 무음은 -80dB로 대신한다.
 func set_bgm_volume(linear_volume: float, duration: float = 0.0):
-	var target_db = linear_to_db(linear_volume)
-	
+	var target_db = maxf(linear_to_db(linear_volume), SILENT_DB)
+
+	# 이전 볼륨 트윈이 남아 있으면 멈춘다. (씬이 바뀌어도 살아 있어서 새 페이드를 덮어쓴다)
+	if bgm_volume_tween and bgm_volume_tween.is_valid():
+		bgm_volume_tween.kill()
+
 	if duration > 0:
-		var tween = create_tween()
-		tween.tween_property(bgm_player, "volume_db", target_db, duration)
+		bgm_volume_tween = create_tween()
+		bgm_volume_tween.tween_property(bgm_player, "volume_db", target_db, duration)
 	else:
 		bgm_player.volume_db = target_db
 
