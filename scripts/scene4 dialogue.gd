@@ -207,6 +207,8 @@ func show_choices():
 			
 			# SoundManager의 set_bgm_volume 사용 (0.0은 0%, 2.0은 2초 동안)
 			SoundManager.set_bgm_volume(0.0, 2.0)
+			# 22번째 대사의 효과음이 아직 나오고 있으면 BGM과 함께 줄인다 (#48)
+			SoundManager.fade_out_sfx(2.0)
 			
 			if not choice_button_1.pressed.is_connected(_on_choice_1_pressed):
 				choice_button_1.pressed.connect(_on_choice_1_pressed)
