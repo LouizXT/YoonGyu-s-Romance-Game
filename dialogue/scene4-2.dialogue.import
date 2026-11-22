@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bqg2j23fq0ctm"
+path="res://.godot/imported/scene4-2.dialogue-d715b9a4d13917cb3ed2e5aa0c78c2a9.tres"
+
+[deps]
+
+source_file="res://dialogue/scene4-2.dialogue"
+dest_files=["res://.godot/imported/scene4-2.dialogue-d715b9a4d13917cb3ed2e5aa0c78c2a9.tres"]
+
+[params]
+
+defaults=true

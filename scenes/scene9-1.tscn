@@ -2,7 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_5cvcg"]
 [ext_resource type="Script" uid="uid://14h8deccal2t" path="res://scripts/scene_9_1.gd" id="1_l4sf5"]
-[ext_resource type="Script" uid="uid://kgppdfa3jhfm" path="res://scripts/scene9-1 dialogue.gd" id="2_5cvcg"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="2_5cvcg"]
+[ext_resource type="Resource" uid="uid://ghn88q52l0mf" path="res://dialogue/scene9-1.dialogue" id="dlg_script"]
 [ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_j14bm"]
 [ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="5_l4sf5"]
 
@@ -24,6 +25,7 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("2_5cvcg")
+dialogue_resource = ExtResource("dlg_script")
 next_scene_path = "uid://pss08k427ssk"
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1112953320]
