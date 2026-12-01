@@ -1,0 +1,66 @@
+[gd_resource type="Theme" format=3 uid="uid://dfr3flu51yf13"]
+
+[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="1_dialog"]
+[ext_resource type="FontFile" uid="uid://dp1354aqf18lq" path="res://미연시 게임 자료/씬 대화창 라벨 폰트.ttf" id="2_label"]
+
+[sub_resource type="Gradient" id="Gradient_choice"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.07, 0.055, 0.11, 0, 0.07, 0.055, 0.11, 0.72, 0.07, 0.055, 0.11, 0.72, 0.07, 0.055, 0.11, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_choice"]
+gradient = SubResource("Gradient_choice")
+width = 256
+height = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_choice"]
+content_margin_left = 60.0
+content_margin_top = 16.0
+content_margin_right = 60.0
+content_margin_bottom = 16.0
+texture = SubResource("GradientTexture2D_choice")
+
+[sub_resource type="Gradient" id="Gradient_choice_hover"]
+offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
+colors = PackedColorArray(0.47, 0.2, 0.33, 0, 0.47, 0.2, 0.33, 0.75, 0.47, 0.2, 0.33, 0.75, 0.47, 0.2, 0.33, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_choice_hover"]
+gradient = SubResource("Gradient_choice_hover")
+width = 256
+height = 4
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_choice_hover"]
+content_margin_left = 60.0
+content_margin_top = 16.0
+content_margin_right = 60.0
+content_margin_bottom = 16.0
+texture = SubResource("GradientTexture2D_choice_hover")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[resource]
+default_font = ExtResource("1_dialog")
+default_font_size = 42
+Button/colors/font_color = Color(1, 1, 1, 0.88)
+Button/colors/font_focus_color = Color(1, 1, 1, 0.88)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/font_sizes/font_size = 44
+Button/fonts/font = ExtResource("2_label")
+Button/styles/disabled = SubResource("StyleBoxTexture_choice")
+Button/styles/focus = SubResource("StyleBoxEmpty_focus")
+Button/styles/hover = SubResource("StyleBoxTexture_choice_hover")
+Button/styles/hover_pressed = SubResource("StyleBoxTexture_choice_hover")
+Button/styles/normal = SubResource("StyleBoxTexture_choice")
+Button/styles/pressed = SubResource("StyleBoxTexture_choice_hover")
+Label/colors/font_color = Color(0.9, 0.88, 0.92, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.6)
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 2
+Label/constants/shadow_outline_size = 8
+RichTextLabel/colors/default_color = Color(1, 1, 1, 1)
+RichTextLabel/colors/font_shadow_color = Color(0, 0, 0, 0.6)
+RichTextLabel/constants/line_separation = 12
+RichTextLabel/constants/shadow_offset_x = 0
+RichTextLabel/constants/shadow_offset_y = 2
+RichTextLabel/constants/shadow_outline_size = 8

@@ -1,14 +1,15 @@
 [gd_scene format=3 uid="uid://cq3ueighdsyq5"]
 
 [ext_resource type="Script" uid="uid://c73p778rnfsyw" path="res://scripts/scene_1.gd" id="1_nmhtg"]
-[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="3_m2sqd"]
 [ext_resource type="AudioStream" uid="uid://c3otopis4t7if" path="res://미연시 게임 자료/배경음악, 효과음/씬1 BGM.mp3" id="3_nmhtg"]
 [ext_resource type="Texture2D" uid="uid://tlfqwuw3nr06" path="res://미연시 게임 자료/배경/윤규 방 사진.png" id="3_sprq5"]
 [ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="4_tq727"]
 [ext_resource type="Resource" uid="uid://bciamimsciysn" path="res://dialogue/scene1.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://dn2y8qayqrnt7" path="res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3" id="5_sprq5"]
 [ext_resource type="Script" uid="uid://p2eut7mtjpo" path="res://scripts/scene1 sfx.gd" id="7_b6skf"]
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="8_kc8kc"]
+[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
+[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
+[ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1111000621]
 script = ExtResource("1_nmhtg")
@@ -28,6 +29,7 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+theme = ExtResource("ui_theme")
 script = ExtResource("4_tq727")
 dialogue_resource = ExtResource("dlg_script")
 intro_box_first = false
@@ -39,31 +41,34 @@ start_sfx = ExtResource("5_sprq5")
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=340596003]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 544.0
-offset_right = 1896.0
-offset_bottom = 1280.0
-texture = ExtResource("3_m2sqd")
+offset_top = 660.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("ui_box")
+expand_mode = 1
 
 [node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1900948685]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 808.0
-offset_right = 520.0
-offset_bottom = 861.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = ExtResource("8_kc8kc")
-theme_override_font_sizes/font_size = 40
+offset_left = 300.0
+offset_top = 762.0
+offset_right = 1000.0
+offset_bottom = 818.0
+script = ExtResource("ui_name")
 
 [node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1396668309]
 layout_mode = 0
-offset_left = 400.0
-offset_top = 808.0
-offset_right = 1680.0
-offset_bottom = 1024.0
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_fonts/normal_font = ExtResource("8_kc8kc")
-theme_override_font_sizes/normal_font_size = 40
+offset_left = 300.0
+offset_top = 850.0
+offset_right = 1620.0
+offset_bottom = 1050.0
+scroll_active = false
+
+[node name="NextIndicator" type="Polygon2D" parent="ParallaxLayer/CanvasLayer/Control" unique_id=2092846718]
+visible = false
+position = Vector2(1647, 992)
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-13, -8, 13, -8, 0, 9)
 
 [node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1228701492]
 layout_mode = 1
