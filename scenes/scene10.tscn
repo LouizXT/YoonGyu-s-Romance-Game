@@ -4,9 +4,11 @@
 [ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="3_k2k0r"]
 [ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="4_q6pwu"]
 [ext_resource type="Resource" uid="uid://c0sa1qumbe7na" path="res://dialogue/scene10.dialogue" id="dlg_script"]
-[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="5_j77rv"]
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="6_4whef"]
-[ext_resource type="FontFile" uid="uid://dp1354aqf18lq" path="res://미연시 게임 자료/씬 대화창 라벨 폰트.ttf" id="7_j77rv"]
+[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
+[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
+[ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
+[ext_resource type="Script" uid="uid://36qt114vn610" path="res://scripts/choice_container.gd" id="ui_choices"]
+[ext_resource type="Script" uid="uid://elbx7gfuijk3" path="res://scripts/choice_button.gd" id="ui_choice_btn"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1781994475]
 script = ExtResource("1_uctya")
@@ -25,36 +27,62 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+theme = ExtResource("ui_theme")
 script = ExtResource("4_q6pwu")
 dialogue_resource = ExtResource("dlg_script")
 
+[node name="ChoiceContainer" type="VBoxContainer" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1740362653]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 250.0
+offset_right = 1610.0
+offset_bottom = 640.0
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("ui_choices")
+
+[node name="ChoiceButton1" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=1879930729]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+text = "이 정도는 껌이지. 나에게 맡겨."
+script = ExtResource("ui_choice_btn")
+
+[node name="ChoiceButton2" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=1061201427]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+text = "은별이와 같이 갈 수 있는 기회를 버린다"
+script = ExtResource("ui_choice_btn")
+
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1567648205]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 544.0
-offset_right = 1896.0
-offset_bottom = 1280.0
-texture = ExtResource("5_j77rv")
+offset_top = 660.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("ui_box")
+expand_mode = 1
 
 [node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=706542293]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 808.0
-offset_right = 520.0
-offset_bottom = 861.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = ExtResource("6_4whef")
-theme_override_font_sizes/font_size = 40
+offset_left = 300.0
+offset_top = 762.0
+offset_right = 1000.0
+offset_bottom = 818.0
+script = ExtResource("ui_name")
 
 [node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1631664206]
 layout_mode = 0
-offset_left = 400.0
-offset_top = 808.0
-offset_right = 1680.0
-offset_bottom = 1024.0
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_fonts/normal_font = ExtResource("6_4whef")
-theme_override_font_sizes/normal_font_size = 40
+offset_left = 300.0
+offset_top = 850.0
+offset_right = 1620.0
+offset_bottom = 1050.0
+scroll_active = false
+
+[node name="NextIndicator" type="Polygon2D" parent="ParallaxLayer/CanvasLayer/Control" unique_id=239917732]
+visible = false
+position = Vector2(1647, 992)
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-13, -8, 13, -8, 0, 9)
 
 [node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1752852585]
 layout_mode = 1
@@ -67,31 +95,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
-
-[node name="ChoiceContainer" type="VBoxContainer" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1740362653]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 600.0
-offset_top = 300.0
-offset_right = 1280.0
-offset_bottom = 700.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 30
-alignment = 1
-
-[node name="ChoiceButton1" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=1879930729]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("7_j77rv")
-theme_override_font_sizes/font_size = 40
-text = "이 정도는 껌이지. 나에게 맡겨."
-
-[node name="ChoiceButton2" type="Button" parent="ParallaxLayer/CanvasLayer/Control/ChoiceContainer" unique_id=1061201427]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("7_j77rv")
-theme_override_font_sizes/font_size = 40
-text = "은별이와 같이 갈 수 있는 기회를 버린다"

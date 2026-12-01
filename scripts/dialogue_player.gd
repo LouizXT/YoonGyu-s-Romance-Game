@@ -15,6 +15,19 @@ extends Control
 @onready var dialogue_box: TextureRect = $DialogueBox
 @onready var black_screen: ColorRect = get_node_or_null("BlackScreen")
 @onready var choice_container: Control = get_node_or_null("ChoiceContainer")
+## 타이핑이 끝나면 깜박이는 ▼ 표시 (#62)
+@onready var next_indicator: CanvasItem = get_node_or_null("NextIndicator")
+
+## 화자별 이름 색 (#62). 여기에 없는 이름은 DEFAULT_NAME_COLOR
+const NAME_COLORS := {
+	"윤규": Color("9cc8f0"),
+	"은별": Color("ffb3cb"),
+	"은우": Color("9fe0c6"),
+	"범서": Color("ffc48a"),
+	"승호": Color("c5e88f"),
+	"윤서": Color("cdb6f2"),
+}
+const DEFAULT_NAME_COLOR := Color("e6e1ea")
 
 @export var dialogue_resource: DialogueResource
 @export var start_title: String = "start"
@@ -63,13 +76,15 @@ var type_tween: Tween
 var choice_buttons: Array[Button] = []
 ## 지금 버튼에 걸려 있는 선택지. 고르는 즉시 비워서 같은 프레임의 두 번째 입력을 무시한다
 var offered_responses: Array = []
+var indicator_tween: Tween
 
 
 func _ready() -> void:
 	dialogue_box.modulate.a = 0.0
 	text_label.modulate.a = 0.0
 	character_name_label.modulate.a = 0.0
-	character_name_label.text = ""
+	_set_character("")
+	_set_next_indicator(false)
 	text_label.bbcode_enabled = true
 	text_label.visible_characters = 0
 	if choice_container:
@@ -106,7 +121,7 @@ func _ready() -> void:
 		return
 
 	if intro_box_first:
-		character_name_label.text = current_line.character
+		_set_character(current_line.character)
 		var intro := create_tween()
 		intro.tween_property(dialogue_box, "modulate:a", 1.0, fade_duration)
 		await intro.finished
@@ -145,6 +160,7 @@ func _skip_typing() -> void:
 
 func _advance(next_id: String) -> void:
 	is_transitioning = true
+	_set_next_indicator(false)
 	var next_line: DialogueLine = await _get_line(next_id)
 	if next_line == null:
 		_play_final_sequence()
@@ -187,7 +203,8 @@ func _advance(next_id: String) -> void:
 func _display_line() -> void:
 	is_transitioning = true
 	is_animating = true
-	character_name_label.text = current_line.character
+	_set_next_indicator(false)
+	_set_character(current_line.character)
 	text_label.text = current_line.text
 	text_label.visible_characters = 0
 
@@ -207,20 +224,42 @@ func _display_line() -> void:
 	var char_count := text_label.get_total_character_count()
 	type_tween = create_tween()
 	type_tween.tween_property(text_label, "visible_characters", char_count, char_count * typing_speed)
-	type_tween.finished.connect(func(): is_animating = false)
+	type_tween.finished.connect(func():
+		is_animating = false
+		_set_next_indicator(true)
+	)
+
+
+## 이름표 글자와 화자별 색 (#62)
+func _set_character(character: String) -> void:
+	character_name_label.text = character
+	character_name_label.add_theme_color_override("font_color", NAME_COLORS.get(character, DEFAULT_NAME_COLOR))
+
+
+## ▼ 표시를 켜면 0.55초 간격으로 깜박인다 (#62)
+func _set_next_indicator(on: bool) -> void:
+	if next_indicator == null:
+		return
+	if indicator_tween:
+		indicator_tween.kill()
+		indicator_tween = null
+	next_indicator.visible = on
+	next_indicator.modulate.a = 1.0
+	if on:
+		indicator_tween = create_tween().set_loops()
+		indicator_tween.tween_interval(0.55)
+		indicator_tween.tween_callback(func(): next_indicator.modulate.a = 0.0)
+		indicator_tween.tween_interval(0.55)
+		indicator_tween.tween_callback(func(): next_indicator.modulate.a = 1.0)
 
 
 ## 선택지: 씬에 있는 ChoiceContainer 의 버튼에 대본의 선택지 문구를 채운다.
+## 질문 대사는 대화창에 그대로 남겨 두고 그 위에 선택지를 띄운다 (#62).
 func _show_choices() -> void:
 	is_choosing = true
 	offered_responses = []
+	_set_next_indicator(false)
 	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed)
-
-	var out := create_tween()
-	out.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
-	out.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
-	out.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
-	await out.finished
 
 	for i in choice_buttons.size():
 		var button: Button = choice_buttons[i]
@@ -261,6 +300,7 @@ func _on_choice_pressed(index: int) -> void:
 func _play_final_sequence() -> void:
 	is_active = false
 	is_leaving = true
+	_set_next_indicator(false)
 	var tween := create_tween()
 	tween.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
 	tween.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)

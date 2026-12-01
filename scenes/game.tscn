@@ -4,8 +4,8 @@
 [ext_resource type="VideoStream" uid="uid://c53bvygtxnmr1" path="res://videos/prologue_school.ogv" id="2_ryrav"]
 [ext_resource type="Script" uid="uid://bbfttnpv4mcif" path="res://scripts/control.gd" id="4_eow3j"]
 [ext_resource type="AudioStream" uid="uid://caqskn3cu0paq" path="res://미연시 게임 자료/배경음악, 효과음/프롤로그 BGM.mp3" id="4_j5wjh"]
-[ext_resource type="Texture2D" uid="uid://c621gk75i52c3" path="res://미연시 게임 자료/대화창 UI.png" id="6_ryrav"]
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="8_j5wjh"]
+[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
+[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1341470131]
 
@@ -36,6 +36,7 @@ offset_top = 920.0
 offset_right = 640.0
 offset_bottom = 960.0
 mouse_filter = 2
+theme = ExtResource("ui_theme")
 script = ExtResource("4_eow3j")
 dissolve_duration = 1.0
 next_scene_path = "uid://drpab4dxnl265"
@@ -43,25 +44,21 @@ bgm = ExtResource("4_j5wjh")
 
 [node name="DialogueBox" type="TextureRect" parent="CanvasLayer/Control" unique_id=1070285937]
 layout_mode = 0
-offset_left = -584.0
-offset_top = -376.0
-offset_right = 1296.0
-offset_bottom = 360.0
-texture = ExtResource("6_ryrav")
+offset_left = -600.0
+offset_top = -260.0
+offset_right = 1320.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("ui_box")
+expand_mode = 1
 
 [node name="DialogueLabel" type="RichTextLabel" parent="CanvasLayer/Control" unique_id=676842118]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = -7.0000005
-anchor_top = -2.6000001
-anchor_right = -7.0000005
-anchor_bottom = -2.6000001
-offset_left = 3.0517578e-05
-offset_right = 1280.0
-offset_bottom = 208.0
-theme_override_colors/default_color = Color(0, 0, 0, 1)
-theme_override_fonts/normal_font = ExtResource("8_j5wjh")
-theme_override_font_sizes/normal_font_size = 40
+layout_mode = 0
+offset_left = -300.0
+offset_top = -70.0
+offset_right = 1020.0
+offset_bottom = 130.0
+scroll_active = false
 text = "Text"
 
 [node name="BlackScreen" type="ColorRect" parent="CanvasLayer/Control" unique_id=2050680138]
