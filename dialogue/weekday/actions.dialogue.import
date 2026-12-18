@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://dtnw3w4pp1l37"
+path="res://.godot/imported/actions.dialogue-f8da0bc0f17e5a3f8734234806553b4d.tres"
+
+[deps]
+
+source_file="res://dialogue/weekday/actions.dialogue"
+dest_files=["res://.godot/imported/actions.dialogue-f8da0bc0f17e5a3f8734234806553b4d.tres"]
+
+[params]
+
+defaults=true

@@ -9,6 +9,15 @@ extends Control
 ##   [#blackout]        대화창을 내리고 화면을 검게 덮은 뒤(회상) 다시 올림. 검은 화면은 대화창 뒤에 남는다
 ## 선택지 태그:
 ##   - 선택지 문구 [#goto=res://scenes/씬.tscn]   고르면 그 씬으로 바로 이동
+##
+## 다른 씬 안에 넣어 쓰기 (#53, embedded = true):
+##   씬이 열려도 자동으로 시작하지 않는다. play(대본, 제목) 으로 원하는 장면을 재생하고,
+##   대본이 끝나면 씬을 바꾸는 대신 대화창을 내리고 finished 시그널을 낸다.
+##   평일 루프(scenes/weekday_loop.tscn)가 이 방식으로 행동 장면을 재생한다.
+##   embedded = false(기본값)인 기존 대사 씬은 예전과 똑같이 동작한다.
+
+## embedded 일 때 play() 로 시작한 대본이 끝나면 낸다. (#53)
+signal finished
 
 @onready var text_label: RichTextLabel = $DialogueLabel
 @onready var character_name_label: Label = $CharacterNameLabel
@@ -65,12 +74,19 @@ const DEFAULT_NAME_COLOR := Color("e6e1ea")
 ## 다음 씬을 이 대본 제목부터 시작시킨다 (예: 10-2 → 10 의 "choices")
 @export var next_start_title: String = ""
 
+@export_group("Embedded")
+## true: 다른 씬 안에 넣어 쓰는 모드 (#53). 자동으로 시작하지 않고 play() 를 기다리며,
+## 대본이 끝나면 씬을 바꾸지 않고 finished 시그널을 낸다. 이때 Scene Change 값과 끝 암전은 쓰지 않는다
+@export var embedded: bool = false
+
 var current_line: DialogueLine
 var is_active := false
 var is_animating := false
 var is_transitioning := false
 var is_choosing := false
 var is_leaving := false
+## 대본을 시작해서 아직 끝나지 않았다 (embedded 모드에서 play() 중복을 막는다)
+var is_playing := false
 var type_tween: Tween
 ## ChoiceContainer 의 버튼들. pressed 는 _ready 에서 한 번만 버튼 번호로 연결한다
 var choice_buttons: Array[Button] = []
@@ -95,6 +111,13 @@ func _ready() -> void:
 				child.pressed.connect(_on_choice_pressed.bind(choice_buttons.size()))
 				choice_buttons.append(child)
 
+	if embedded:
+		# 씬 전환 연출(첫 암전 걷기)은 바깥 씬이 맡는다. play() 를 기다린다
+		if black_screen:
+			black_screen.visible = false
+			black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+
 	if black_screen:
 		black_screen.visible = true
 		black_screen.color = Color(0, 0, 0, 1)
@@ -110,7 +133,29 @@ func _ready() -> void:
 		SoundManager.play_sfx(start_sfx)
 		await get_tree().create_timer(start_sfx.get_length()).timeout
 
-	var title := SoundManager.take_start_title(start_title)
+	_start(SoundManager.take_start_title(start_title))
+
+
+## embedded 모드에서 resource 대본의 title 제목부터 재생한다 (#53).
+## 이미 재생 중이면 무시하고 false 를 돌려준다. 끝나면 finished 시그널.
+func play(resource: DialogueResource, title: String = "start") -> bool:
+	if not embedded:
+		push_warning("dialogue_player: play() 는 embedded = true 일 때만 씁니다 (%s)" % name)
+		return false
+	if is_playing:
+		push_warning("dialogue_player: 이미 대본을 재생 중입니다 (%s)" % name)
+		return false
+	dialogue_resource = resource
+	is_leaving = false
+	is_transitioning = false
+	is_choosing = false
+	_start(title)
+	return true
+
+
+## 대본의 첫 줄을 가져와 대화창을 올리고 재생을 시작한다.
+func _start(title: String) -> void:
+	is_playing = true
 	var first_line: DialogueLine = await _get_line(title)
 	if first_line == null:
 		_play_final_sequence()
@@ -305,12 +350,25 @@ func _play_final_sequence() -> void:
 	tween.parallel().tween_property(dialogue_box, "modulate:a", 0.0, fade_duration)
 	tween.parallel().tween_property(text_label, "modulate:a", 0.0, fade_duration)
 	tween.parallel().tween_property(character_name_label, "modulate:a", 0.0, fade_duration)
+	if embedded:
+		# 씬을 바꾸지 않고 대화창만 내린 뒤 바깥 씬에 알린다 (#53)
+		tween.tween_callback(_finish_embedded)
+		return
 	tween.tween_interval(end_pause_before_black)
 	if black_screen:
 		tween.tween_callback(func(): black_screen.visible = true)
 		tween.tween_property(black_screen, "color:a", 1.0, end_black_duration)
 	tween.tween_interval(end_pause_after_black)
 	tween.tween_callback(func(): _change_scene(next_scene_path))
+
+
+func _finish_embedded() -> void:
+	is_leaving = false
+	is_transitioning = false
+	is_playing = false
+	text_label.text = ""
+	_set_character("")
+	finished.emit()
 
 
 func _change_scene(path: String) -> void:

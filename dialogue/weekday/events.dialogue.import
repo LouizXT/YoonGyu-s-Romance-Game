@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bvjertgf6q83n"
+path="res://.godot/imported/events.dialogue-f21c13388567cb7d6ef9f0b3a6700046.tres"
+
+[deps]
+
+source_file="res://dialogue/weekday/events.dialogue"
+dest_files=["res://.godot/imported/events.dialogue-f21c13388567cb7d6ef9f0b3a6700046.tres"]
+
+[params]
+
+defaults=true
