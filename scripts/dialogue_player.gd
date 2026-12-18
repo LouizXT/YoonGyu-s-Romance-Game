@@ -29,7 +29,7 @@ signal finished
 
 ## 화자별 이름 색 (#62). 여기에 없는 이름은 DEFAULT_NAME_COLOR
 const NAME_COLORS := {
-	"윤규": Color("9cc8f0"),
+	"주인공": Color("9cc8f0"),
 	"은별": Color("ffb3cb"),
 	"은우": Color("9fe0c6"),
 	"범서": Color("ffc48a"),

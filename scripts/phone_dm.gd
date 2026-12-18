@@ -9,7 +9,7 @@ extends Control
 ##   await dm.finished
 ##
 ## DM 내용은 .dialogue 대본에 쓴다.
-##   - "윤규: …" (PLAYER_NAME) 대사는 오른쪽 내 말풍선, 다른 화자 대사는 왼쪽 상대 말풍선이 된다.
+##   - "주인공: …" (PLAYER_NAME) 대사는 오른쪽 내 말풍선, 다른 화자 대사는 왼쪽 상대 말풍선이 된다.
 ##     상대 말풍선은 "입력 중…" 표시가 typing_time 초 떴다 사라진 뒤에 나온다.
 ##   - 화자가 없는 대사는 가운데 회색 안내문이 된다. 예: (읽음 표시만 뜨고 답이 없다.)
 ##   - 선택지(- 문구)는 답장 버튼(2~3개)이 되고, 고른 문구가 내 말풍선으로 나간다.
@@ -35,7 +35,7 @@ signal close_shown
 signal finished
 
 ## 내 말풍선으로 보여 줄 화자 이름 (주인공)
-const PLAYER_NAME: String = "윤규"
+const PLAYER_NAME: String = "주인공"
 const BUBBLE_MAX_WIDTH: float = 380.0
 const BUBBLE_FONT_SIZE: int = 30
 
