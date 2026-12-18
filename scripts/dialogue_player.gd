@@ -79,6 +79,10 @@ const DEFAULT_NAME_COLOR := Color("e6e1ea")
 ## 대본이 끝나면 씬을 바꾸지 않고 finished 시그널을 낸다. 이때 Scene Change 값과 끝 암전은 쓰지 않는다
 @export var embedded: bool = false
 
+## 대본의 set / if 가 읽고 쓸 수 있는 추가 상태 객체 (#54). 기본값은 비어 있어 기존 씬은 그대로다.
+## 예: 주말 단계(weekend.gd)가 자신을 넣어 데이트 대본이 date_score 를 쓴다.
+var extra_game_states: Array = []
+
 var current_line: DialogueLine
 var is_active := false
 var is_animating := false
@@ -175,7 +179,7 @@ func _start(title: String) -> void:
 
 
 func _get_line(key: String) -> DialogueLine:
-	return await DialogueManager.get_next_dialogue_line(dialogue_resource, key, [self])
+	return await DialogueManager.get_next_dialogue_line(dialogue_resource, key, [self] + extra_game_states)
 
 
 ## 대사 없이 선택지만 있는 줄 (선택지 제목으로 바로 시작할 때)

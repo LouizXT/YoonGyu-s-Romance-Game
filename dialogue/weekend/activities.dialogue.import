@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://cpwaa10po2psm"
+path="res://.godot/imported/activities.dialogue-f1f52b9beeedf4d5f16ef6db0e348aeb.tres"
+
+[deps]
+
+source_file="res://dialogue/weekend/activities.dialogue"
+dest_files=["res://.godot/imported/activities.dialogue-f1f52b9beeedf4d5f16ef6db0e348aeb.tres"]
+
+[params]
+
+defaults=true
