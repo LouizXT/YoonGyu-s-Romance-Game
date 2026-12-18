@@ -1,5 +1,5 @@
 extends SceneTree
-## GameState(#52) 헤드리스 테스트.
+## GameState(#52, 날짜·시간대 #53) 헤드리스 테스트.
 ##
 ## 실행: godot --headless --path . --script tests/test_game_state.gd
 ## 하나라도 실패하면 종료 코드 1로 끝난다.
@@ -24,6 +24,8 @@ func _run() -> void:
 	_test_signals()
 	_test_reset()
 	_test_dict_round_trip()
+	_test_time()
+	_test_time_dict()
 	await _test_dialogue()
 
 	print("")
@@ -141,6 +143,60 @@ func _test_dict_round_trip() -> void:
 	other.from_dict({"affection": {"eunbyeol": 999, "yunseo": -5}})
 	_check(other.get_affection("eunbyeol") == 100 and other.get_affection("yunseo") == 0, "from_dict가 호감도를 0~100으로 다시 제한")
 	_check(other.get_affection("eunwoo") == 0 and not other.has_flag("met_eunbyeol"), "from_dict는 기존 상태를 덮어씀")
+	gs.free()
+	other.free()
+
+
+func _test_time() -> void:
+	print("[날짜·시간대 (#53)]")
+	var gs: Node = _new_state()
+	var events: Array = []
+	gs.time_changed.connect(func(day, time_slot): events.append([day, time_slot]))
+	_check(gs.day == 0 and gs.time_slot == 0, "처음은 첫 주 월요일 등교 (day 0, time_slot 0)")
+	_check(gs.get_weekday_name() == "월" and gs.get_time_slot_name() == "등교", "표시 이름 월 / 등교")
+	_check(gs.get_weekday_id() == "mon" and gs.get_time_slot_id() == "arrive", "일정 데이터 키 mon / arrive")
+	_check(GameStateScript.TIME_SLOT_NAMES == ["등교", "수업", "점심", "방과후", "하교"], "시간대 순서 등교 → 수업 → 점심 → 방과후 → 하교")
+
+	var names: Array = []
+	for i in 4:
+		gs.advance_time_slot()
+		names.append(gs.get_time_slot_name())
+	_check(names == ["수업", "점심", "방과후", "하교"], "advance_time_slot 으로 하루 시간대가 차례로 넘어감")
+	_check(gs.is_last_time_slot(), "하교가 마지막 시간대")
+	gs.advance_time_slot()
+	_check(gs.day == 1 and gs.time_slot == 0 and gs.get_weekday_name() == "화", "하교 다음은 다음 날(화) 등교")
+	_check(events.size() == 5 and events.back() == [1, 0], "바뀔 때마다 time_changed(day, time_slot)")
+
+	gs.set_time(4, 4)
+	_check(gs.get_weekday_name() == "금" and gs.get_time_slot_name() == "하교", "set_time(4, 4) 은 금요일 하교")
+	gs.set_time(4, 4)
+	_check(events.size() == 6, "같은 시간으로 set_time 하면 시그널 없음")
+	gs.set_time(7, 99)
+	_check(gs.get_weekday_name() == "월" and gs.time_slot == 4, "day 7 은 둘째 주 월요일, 시간대는 범위 안으로 제한")
+	gs.set_time(-3, -1)
+	_check(gs.day == 0 and gs.time_slot == 0, "음수는 0으로 제한")
+
+	gs.set_time(2, 3)
+	events.clear()
+	gs.reset()
+	_check(gs.day == 0 and gs.time_slot == 0, "reset 후 월요일 등교")
+	_check(events.is_empty(), "reset 은 시그널을 내지 않음")
+	gs.free()
+
+
+func _test_time_dict() -> void:
+	print("[날짜·시간대 to_dict / from_dict (#53)]")
+	var gs: Node = _new_state()
+	gs.set_time(3, 2)
+	var data: Dictionary = gs.to_dict()
+	_check(data.get("day") == 3 and data.get("time_slot") == 2, "to_dict 에 day / time_slot 포함")
+	var other: Node = _new_state()
+	other.from_dict(data)
+	_check(other.day == 3 and other.time_slot == 2, "날짜·시간대 왕복")
+	other.from_dict({"affection": {"eunbyeol": 10}})
+	_check(other.day == 0 and other.time_slot == 0 and other.get_affection("eunbyeol") == 10, "날짜가 없는 예전 데이터는 월요일 등교로 읽음")
+	other.from_dict({"day": -5, "time_slot": 42})
+	_check(other.day == 0 and other.time_slot == 4, "from_dict 가 날짜·시간대를 범위 안으로 제한")
 	gs.free()
 	other.free()
 
