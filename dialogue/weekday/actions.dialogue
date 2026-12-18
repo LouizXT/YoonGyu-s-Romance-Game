@@ -18,7 +18,7 @@ do GameState.add_affection("eunbyeol", 3)
 
 ~ lunch_nap
 (책상에 엎드려 잠깐 눈을 붙인다.)
-윤규: [자리표시] 5분만…
+주인공: [자리표시] 5분만…
 => END
 
 # --- 방과후 ---
@@ -26,7 +26,7 @@ do GameState.add_affection("eunbyeol", 3)
 ~ after_library_eunbyeol
 (은별과 도서관에서 같이 공부한다.)
 은별: [자리표시] 여기 모르겠는데, 알려 줄 수 있어?
-윤규: [자리표시] 응, 이건 말이야…
+주인공: [자리표시] 응, 이건 말이야…
 do GameState.add_affection("eunbyeol", 5)
 => END
 
@@ -38,5 +38,5 @@ do GameState.add_affection("eunbyeol", -2)
 
 ~ after_home
 (곧장 집으로 간다.)
-윤규: [자리표시] 오늘은 일찍 쉬자.
+주인공: [자리표시] 오늘은 일찍 쉬자.
 => END
