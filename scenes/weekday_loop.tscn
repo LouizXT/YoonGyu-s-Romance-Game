@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weekday_loop.gd" id="1_loop"]
+[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
+[ext_resource type="Texture2D" uid="uid://igt1o4a32x1w" path="res://미연시 게임 자료/배경/교실2.png" id="bg_class"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="dlg_player"]
+[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
+[ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
+[ext_resource type="Script" uid="uid://36qt114vn610" path="res://scripts/choice_container.gd" id="ui_choices"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.07, 0.055, 0.11, 0.72)
+border_width_left = 4
+border_color = Color(1, 0.7, 0.8, 0.9)
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+
+[node name="WeekdayLoop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("ui_theme")
+script = ExtResource("1_loop")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("bg_class")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DialoguePlayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("dlg_player")
+embedded = true
+
+[node name="DialogueBox" type="TextureRect" parent="DialoguePlayer"]
+layout_mode = 0
+offset_top = 660.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("ui_box")
+expand_mode = 1
+
+[node name="CharacterNameLabel" type="Label" parent="DialoguePlayer"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 762.0
+offset_right = 1000.0
+offset_bottom = 818.0
+script = ExtResource("ui_name")
+
+[node name="DialogueLabel" type="RichTextLabel" parent="DialoguePlayer"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 850.0
+offset_right = 1620.0
+offset_bottom = 1050.0
+mouse_filter = 2
+scroll_active = false
+
+[node name="NextIndicator" type="Polygon2D" parent="DialoguePlayer"]
+visible = false
+position = Vector2(1647, 992)
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-13, -8, 13, -8, 0, 9)
+
+[node name="ActionMenu" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Buttons" type="VBoxContainer" parent="ActionMenu"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 300.0
+offset_right = 1610.0
+offset_bottom = 820.0
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("ui_choices")
+
+[node name="Prompt" type="Label" parent="ActionMenu"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 190.0
+offset_right = 1610.0
+offset_bottom = 260.0
+theme_override_font_sizes/font_size = 40
+text = "무엇을 할까?"
+horizontal_alignment = 1
+
+[node name="Hud" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 360.0
+offset_bottom = 170.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Margin" type="MarginContainer" parent="Hud"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Hud/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DayLabel" type="Label" parent="Hud/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "월요일 · 등교"
+
+[node name="DDayLabel" type="Label" parent="Hud/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 32
+text = "해솔제 D-21"
+
+[node name="BlackScreen" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

@@ -1,0 +1,42 @@
+# 평일 루프 자유 행동 장면 (#53). 행동 메뉴에서 고르면 재생된다.
+# 모두 자리표시 대사다. 작가진이 실제 대사로 바꾼다.
+# 호감도 수치는 임시값이며 이 파일에서만 바꾼다.
+# 메뉴 문구와 어느 시간대에 나올지는 data/weekday_schedule.json 에서 정한다.
+
+# --- 점심 ---
+
+~ lunch_eunbyeol
+(은별에게 같이 밥 먹자고 말을 건다.)
+은별: [자리표시] 좋아! 오늘 급식 맛있대.
+do GameState.add_affection("eunbyeol", 3)
+=> END
+
+~ lunch_friends
+(범서·승호와 매점으로 달려간다.)
+범서: [자리표시] 빵 남았을 때 빨리 가자!
+=> END
+
+~ lunch_nap
+(책상에 엎드려 잠깐 눈을 붙인다.)
+윤규: [자리표시] 5분만…
+=> END
+
+# --- 방과후 ---
+
+~ after_library_eunbyeol
+(은별과 도서관에서 같이 공부한다.)
+은별: [자리표시] 여기 모르겠는데, 알려 줄 수 있어?
+윤규: [자리표시] 응, 이건 말이야…
+do GameState.add_affection("eunbyeol", 5)
+=> END
+
+~ after_tease_eunbyeol
+(복도에서 은별에게 장난을 친다.)
+은별: [자리표시] 아 진짜! 하지 마!
+do GameState.add_affection("eunbyeol", -2)
+=> END
+
+~ after_home
+(곧장 집으로 간다.)
+윤규: [자리표시] 오늘은 일찍 쉬자.
+=> END

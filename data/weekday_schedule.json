@@ -1,0 +1,56 @@
+{
+	"_comment": "평일 루프 일정 (#53). 요일(mon~fri) × 시간대(arrive 등교, class 수업, lunch 점심, after_school 방과후, leave 하교). 시간대마다 event(메뉴 없이 바로 재생) 또는 actions(행동 메뉴) 중 하나를 적는다. actions 에는 목록을 직접 적거나 action_sets 의 이름을 적는다. 호감도 수치는 대본(.dialogue)에서만 바꾼다. d_day 는 임시값이다.",
+	"d_day": {
+		"label": "해솔제",
+		"day": 21
+	},
+	"action_sets": {
+		"lunch": [
+			{ "label": "은별과 같이 점심 먹기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "lunch_eunbyeol" },
+			{ "label": "범서·승호와 매점 가기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "lunch_friends" },
+			{ "label": "엎드려 낮잠 자기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "lunch_nap" }
+		],
+		"after_school": [
+			{ "label": "은별과 도서관에서 공부하기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "after_library_eunbyeol" },
+			{ "label": "은별에게 장난치기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "after_tease_eunbyeol" },
+			{ "label": "곧장 집에 가기", "dialogue": "res://dialogue/weekday/actions.dialogue", "title": "after_home" }
+		]
+	},
+	"days": {
+		"mon": {
+			"arrive": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "arrive_mon" } },
+			"class": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "class" } },
+			"lunch": { "actions": "lunch" },
+			"after_school": { "actions": "after_school" },
+			"leave": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "leave" } }
+		},
+		"tue": {
+			"arrive": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "arrive" } },
+			"class": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "class" } },
+			"lunch": { "actions": "lunch" },
+			"after_school": { "actions": "after_school" },
+			"leave": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "leave" } }
+		},
+		"wed": {
+			"arrive": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "arrive" } },
+			"class": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "class_wed" } },
+			"lunch": { "actions": "lunch" },
+			"after_school": { "actions": "after_school" },
+			"leave": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "leave" } }
+		},
+		"thu": {
+			"arrive": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "arrive" } },
+			"class": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "class" } },
+			"lunch": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "lunch_thu" } },
+			"after_school": { "actions": "after_school" },
+			"leave": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "leave" } }
+		},
+		"fri": {
+			"arrive": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "arrive" } },
+			"class": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "class" } },
+			"lunch": { "actions": "lunch" },
+			"after_school": { "actions": "after_school" },
+			"leave": { "event": { "dialogue": "res://dialogue/weekday/events.dialogue", "title": "leave_fri" } }
+		}
+	}
+}
