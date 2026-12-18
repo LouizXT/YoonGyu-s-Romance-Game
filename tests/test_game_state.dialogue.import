@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bmw612kkbjw8w"
+path="res://.godot/imported/test_game_state.dialogue-567a88ed448a674082043c256b3b8c7b.tres"
+
+[deps]
+
+source_file="res://tests/test_game_state.dialogue"
+dest_files=["res://.godot/imported/test_game_state.dialogue-567a88ed448a674082043c256b3b8c7b.tres"]
+
+[params]
+
+defaults=true

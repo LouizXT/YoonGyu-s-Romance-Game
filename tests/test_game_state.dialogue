@@ -1,0 +1,9 @@
+~ start
+do GameState.add_affection("eunbyeol", 5)
+if GameState.get_flag("met_eunbyeol")
+	테스트: 만난 적 있음
+else
+	테스트: 처음 만남
+do GameState.set_flag("met_eunbyeol", true)
+테스트: 끝
+=> END
