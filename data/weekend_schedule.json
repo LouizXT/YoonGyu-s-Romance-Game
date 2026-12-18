@@ -1,0 +1,15 @@
+{
+	"_comment": "주말 단계 데이터 (#54). dm 은 금요일 밤 DM 대본, dates 는 약속 상대 id별 데이트(약속이 있고 아직 안 했을 때만 메뉴 맨 앞에 나옴), actions 는 주말 칸마다 늘 나오는 활동. 자세한 내용은 docs/WEEKEND.md.",
+	"dm": {
+		"dialogue": "res://dialogue/weekend/dm_eunbyeol.dialogue",
+		"title": "friday_appointment",
+		"contact": "은별"
+	},
+	"dates": {
+		"eunbyeol": {"label": "은별과 데이트", "dialogue": "res://dialogue/weekend/date_eunbyeol.dialogue", "title": "start"}
+	},
+	"actions": [
+		{"label": "집에서 공부", "dialogue": "res://dialogue/weekend/activities.dialogue", "title": "study"},
+		{"label": "범서·승호와 놀기", "dialogue": "res://dialogue/weekend/activities.dialogue", "title": "friends"}
+	]
+}

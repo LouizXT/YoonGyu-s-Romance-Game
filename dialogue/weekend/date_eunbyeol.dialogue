@@ -1,0 +1,61 @@
+# 은별 일반 데이트 (#54). 주말 단계(scenes/weekend.tscn)의 대사 재생기가 재생한다.
+# 모두 자리표시 대사다. 작가진이 실제 대사로 바꾼다.
+#
+# 진행: 장소 선택 → 대화 선택지 2번 → 결과.
+#   장소는 설계 문서 예시(주말 봉사, 도서관)를 좋아하는 곳, 오락실을 싫어하는 곳으로 두었다.
+#   date_score 는 주말 단계(weekend.gd)가 데이트마다 0 으로 맞춰 주는 점수다.
+#   좋은 선택은 +1, 나쁜 선택은 -1. 2 이상이면 성공이다.
+# 결과는 GameState 플래그 date_result_eunbyeol("success" / "fail")에 남는다 (일요일 밤 정리, 엔딩 판정에서 읽음).
+# 호감도 수치는 임시값이다.
+
+~ start
+(은별과 약속한 날이다.)
+은별: [자리표시] 왔어? 오늘 어디 갈까?
+- 주말 봉사 하러 가자
+	set date_score += 1
+	do GameState.add_affection("eunbyeol", 5)
+	은별: [자리표시] 정말? 나 그거 좋아하는데. 어떻게 알았어?
+- 도서관 가자
+	set date_score += 1
+	do GameState.add_affection("eunbyeol", 3)
+	은별: [자리표시] 좋아. 조용한 데가 편해.
+- 오락실 가자
+	set date_score -= 1
+	do GameState.add_affection("eunbyeol", -5)
+	은별: [자리표시] 아… 응, 그래. 거기 좀 시끄럽던데.
+=> talk
+
+~ talk
+은별: [자리표시] 요즘 무슨 생각 해?
+- 너랑 노는 생각
+	set date_score += 1
+	do GameState.add_affection("eunbyeol", 3)
+	은별: [자리표시] 뭐야, 그게.
+- 시험 걱정
+	은별: [자리표시] 아, 나도.
+- 별 생각 없어
+	set date_score -= 1
+	do GameState.add_affection("eunbyeol", -2)
+	은별: [자리표시] 그렇구나…
+은별: [자리표시] 오늘 어땠어?
+- 재밌었어. 다음에도 같이 오자
+	set date_score += 1
+	do GameState.add_affection("eunbyeol", 3)
+- 배고프다, 밥 먹으러 가자
+	은별: [자리표시] 하하, 그래.
+- 그냥 그랬어
+	set date_score -= 1
+	do GameState.add_affection("eunbyeol", -3)
+=> result
+
+~ result
+if date_score >= 2
+	은별: [자리표시] 오늘 고마워. 진짜 즐거웠어.
+	do GameState.add_affection("eunbyeol", 15)
+	do GameState.set_flag("date_result_eunbyeol", "success")
+	(데이트가 즐겁게 끝났다.)
+else
+	은별: [자리표시] …오늘은 이만 들어갈게.
+	do GameState.set_flag("date_result_eunbyeol", "fail")
+	(데이트가 어색하게 끝났다.)
+=> END

@@ -7,10 +7,10 @@
 | 파일 | 역할 |
 |---|---|
 | `scenes/weekday_loop.tscn`, `scripts/weekday_loop.gd` | 시간대 진행, 행동 메뉴, 구석 표시(요일·시간대·D-day) |
+| `scripts/action_menu.gd` | 행동 메뉴(텍스트 버튼). #54 에서 주말 단계와 함께 쓰도록 분리 |
 | `data/weekday_schedule.json` | 요일 × 시간대별 일정 (고정 이벤트 또는 행동 목록) |
 | `dialogue/weekday/events.dialogue` | 고정 이벤트 장면 (자리표시 대사) |
 | `dialogue/weekday/actions.dialogue` | 행동 장면 (자리표시 대사) |
-| `scenes/weekend_placeholder.tscn` | 주말 단계(#54) 자리표시 씬 |
 | `scripts/GameState.gd` | `day`, `time_slot` 상태 추가 |
 | `scripts/dialogue_player.gd` | `embedded` 옵션 추가 (기본값 false, 기존 씬은 그대로) |
 
@@ -42,8 +42,8 @@ GameState 의 지금 시간(처음엔 월요일 등교)
 
 ## 주말 단계로 넘기는 지점 (#54)
 
-- `scripts/weekday_loop.gd` 의 `WEEKEND_SCENE_PATH` 상수(= 씬의 `next_scene_path` 기본값)가 주말 단계 씬 경로다. 지금은 `scenes/weekend_placeholder.tscn` 이다.
-- 주말 씬을 만들면 이 상수를 바꾸고 자리표시 씬을 지운다.
+- `scripts/weekday_loop.gd` 의 `WEEKEND_SCENE_PATH` 상수(= 씬의 `next_scene_path` 기본값)가 주말 단계 씬 경로다. 지금은 `scenes/weekend.tscn` 이다. 주말 단계는 [WEEKEND.md](WEEKEND.md) 참고.
+- 월요일 등교부터 시작하면 루프가 `GameState.start_week()` 로 이번 주 시작 호감도를 기록한다. 일요일 밤 정리가 이 값과 비교해 이번 주 변화를 보여 준다.
 - 넘어가기 직전에 `week_finished` 시그널이 나온다.
 - 넘어갈 때 `GameState` 는 금요일 하교(`day = 4`, `time_slot = 4`)에 멈춰 있다. 주말 칸(토 오전 등)과 다음 주 월요일로 넘기는 일은 주말 단계가 맡는다. 다음 주 월요일은 `GameState.set_time(7, 0)` 이다.
 

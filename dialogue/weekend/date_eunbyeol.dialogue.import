@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://rjev6tcwmgwm"
+path="res://.godot/imported/date_eunbyeol.dialogue-beccd4821fe8995cefaf640b1badb7e2.tres"
+
+[deps]
+
+source_file="res://dialogue/weekend/date_eunbyeol.dialogue"
+dest_files=["res://.godot/imported/date_eunbyeol.dialogue-beccd4821fe8995cefaf640b1badb7e2.tres"]
+
+[params]
+
+defaults=true
