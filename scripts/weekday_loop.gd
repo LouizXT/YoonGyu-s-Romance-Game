@@ -11,7 +11,7 @@ extends Control
 ##
 ## 주말 단계로 넘기는 지점 (#54):
 ##   금요일 하교 장면이 끝나면 week_finished 시그널을 낸 뒤 next_scene_path 로 씬을 바꾼다.
-##   기본값은 WEEKEND_SCENE_PATH(자리표시 씬)다. 주말 씬을 만들면 이 상수나 씬의 next_scene_path 만 바꾸면 된다.
+##   기본값은 WEEKEND_SCENE_PATH(주말 단계 씬 scenes/weekend.tscn, #54)다.
 ##   이때 GameState 는 금요일(day 4) 하교(time_slot 4)에 멈춰 있다. 주말 시간 진행은 주말 단계가 맡는다.
 
 ## 시간대가 시작될 때 낸다. kind 는 "event" 또는 "actions" (일정이 비어 있으면 "none").
@@ -23,8 +23,8 @@ signal action_chosen(index: int)
 ## 금요일 하교까지 끝났을 때, 씬을 바꾸기 직전에 낸다. 주말 단계(#54)가 이어받는 지점.
 signal week_finished
 
-## 주말 단계 씬. #54 에서 실제 주말 씬으로 바꾼다.
-const WEEKEND_SCENE_PATH: String = "res://scenes/weekend_placeholder.tscn"
+## 주말 단계 씬 (#54).
+const WEEKEND_SCENE_PATH: String = "res://scenes/weekend.tscn"
 const SCHEDULE_PATH: String = "res://data/weekday_schedule.json"
 ## 평일 마지막 요일 (GameState.WEEKDAY_IDS 번호). 4 = 금요일.
 const LAST_WEEKDAY: int = 4
@@ -35,23 +35,22 @@ const LAST_WEEKDAY: int = 4
 @export var fade_duration: float = 0.6
 
 @onready var dialogue_player: Control = $DialoguePlayer
+## 행동 메뉴 (scripts/action_menu.gd, #54 에서 주말 단계와 함께 쓰도록 분리)
 @onready var action_menu: Control = $ActionMenu
-@onready var action_list: VBoxContainer = $ActionMenu/Buttons
-@onready var action_prompt: Label = $ActionMenu/Prompt
 @onready var day_label: Label = $Hud/Margin/VBox/DayLabel
 @onready var d_day_label: Label = $Hud/Margin/VBox/DDayLabel
 @onready var black_screen: ColorRect = $BlackScreen
 
 var schedule: Dictionary = {}
 ## 지금 메뉴에 떠 있는 버튼들 (테스트에서도 읽는다)
-var action_buttons: Array[Button] = []
-var _offered_actions: Array = []
-var _chosen_index: int = -1
+var action_buttons: Array[Button]:
+	get:
+		return action_menu.buttons
 
 
 func _ready() -> void:
-	action_menu.visible = false
-	action_menu.modulate.a = 0.0
+	action_menu.shown.connect(func(labels: Array): menu_shown.emit(labels))
+	action_menu.chosen.connect(func(index: int): action_chosen.emit(index))
 	schedule = load_schedule(SCHEDULE_PATH)
 	_run_week()
 
@@ -90,6 +89,10 @@ func _run_week() -> void:
 		push_warning("weekday_loop: 주말(%s)에 평일 루프가 열렸습니다. 바로 주말 단계로 넘깁니다." % GameState.get_weekday_name())
 		_finish_week()
 		return
+
+	# 월요일 등교부터 시작하면 이번 주 시작 호감도를 기록한다 (일요일 밤 정리에서 씀, #54)
+	if GameState.get_weekday() == 0 and GameState.time_slot == 0:
+		GameState.start_week()
 
 	black_screen.visible = true
 	black_screen.color.a = 1.0
@@ -136,51 +139,9 @@ func _play_scene(scene_entry: Dictionary) -> void:
 ## 행동 메뉴를 띄우고 고른 번호를 돌려준다.
 ## 입력: 마우스 클릭, 또는 키보드 Enter(위아래 화살표로 버튼 이동). 대화창과 같다.
 func _choose_action(actions: Array) -> int:
-	for button in action_buttons:
-		action_list.remove_child(button)
-		button.queue_free()
-	action_buttons.clear()
-	_offered_actions = actions
-	_chosen_index = -1
-
-	var labels: Array = []
-	for i in actions.size():
-		var button := Button.new()
-		button.set_script(preload("res://scripts/choice_button.gd"))
-		button.text = actions[i].get("label", "?")
-		button.custom_minimum_size = Vector2(0, 110)
-		button.pressed.connect(_on_action_pressed.bind(i))
-		action_list.add_child(button)
-		action_buttons.append(button)
-		labels.append(button.text)
-
-	action_prompt.text = "%s요일 %s, 무엇을 할까?" % [GameState.get_weekday_name(), GameState.get_time_slot_name()]
-	action_menu.visible = true
-	var show_tween := create_tween()
-	show_tween.tween_property(action_menu, "modulate:a", 1.0, fade_duration)
-	action_buttons[0].grab_focus()
-	menu_shown.emit(labels)
-
-	await action_chosen
-	var index := _chosen_index
-
-	var hide_tween := create_tween()
-	hide_tween.tween_property(action_menu, "modulate:a", 0.0, fade_duration)
-	await hide_tween.finished
-	action_menu.visible = false
-	return index
-
-
-func _on_action_pressed(index: int) -> void:
-	# 고르는 즉시 메뉴를 닫아, 같은 프레임의 두 번째 입력은 무시한다
-	if _offered_actions.is_empty() or index >= _offered_actions.size():
-		return
-	_offered_actions = []
-	_chosen_index = index
-	for button in action_buttons:
-		button.disabled = true
-		button.release_focus()
-	action_chosen.emit(index)
+	var labels: Array = actions.map(func(a): return a.get("label", "?"))
+	var prompt := "%s요일 %s, 무엇을 할까?" % [GameState.get_weekday_name(), GameState.get_time_slot_name()]
+	return await action_menu.choose(labels, prompt)
 
 
 ## 화면 구석 표시: 요일·시간대·D-day

@@ -11,9 +11,9 @@ extends SceneTree
 ## 호감도 기대값은 dialogue/weekday/*.dialogue 의 임시 수치를 따른다. 대본 수치를 바꾸면 여기도 바꾼다.
 
 const LOOP_SCENE_PATH: String = "res://scenes/weekday_loop.tscn"
-## 주말 단계 자리표시 씬 (weekday_loop.gd 의 WEEKEND_SCENE_PATH).
+## 주말 단계 씬 (weekday_loop.gd 의 WEEKEND_SCENE_PATH, #54).
 ## 루프 스크립트를 preload 하면 autoload(GameState)가 등록되기 전에 컴파일돼 실패하므로 경로를 따로 적는다.
-const WEEKEND_SCENE_PATH: String = "res://scenes/weekend_placeholder.tscn"
+const WEEKEND_SCENE_PATH: String = "res://scenes/weekend.tscn"
 ## 빨리 돌리기 위한 배속 (트윈·타이머에 모두 적용)
 const TIME_SCALE: float = 10.0
 ## 실제 시간 기준 제한. 넘으면 실패로 끝낸다.
@@ -73,7 +73,7 @@ func _run() -> void:
 	if _loop == null or not _loop.has_signal("slot_started"):
 		_finish()
 		return
-	_check(_loop.next_scene_path == WEEKEND_SCENE_PATH, "주말 단계로 넘길 씬 경로가 자리표시 씬 (%s)" % _loop.next_scene_path)
+	_check(_loop.next_scene_path == WEEKEND_SCENE_PATH, "주말 단계로 넘길 씬 경로가 주말 씬 (%s)" % _loop.next_scene_path)
 	_loop.slot_started.connect(_on_slot_started)
 	_loop.menu_shown.connect(_on_menu_shown)
 	_loop.week_finished.connect(_on_week_finished)
@@ -207,10 +207,9 @@ func _check_results(game_state: Node) -> void:
 	_check(_week_finished, "week_finished 시그널이 나옴")
 	_check(game_state.day == 4 and game_state.time_slot == 4, "GameState 가 금요일 하교에서 멈춤 (day %d, time_slot %d)" % [game_state.day, game_state.time_slot])
 	var arrived_path: String = current_scene.scene_file_path if current_scene else "(없음)"
-	_check(_arrived(), "주말 단계 자리표시 씬에 도착: %s" % arrived_path)
+	_check(_arrived(), "주말 단계 씬에 도착: %s" % arrived_path)
 	if _arrived():
-		var info: Label = current_scene.get_node("InfoLabel")
-		_check(info.text.contains("은별 호감도: %d" % EXPECTED_FINAL_AFFECTION), "자리표시 씬이 최종 호감도를 표시")
+		_check(current_scene.has_signal("weekend_finished"), "주말 씬 스크립트가 붙어 있음")
 	print("")
 	print("결과: 최종 은별 호감도 %d, 도착 %s" % [final_affection, arrived_path])
 

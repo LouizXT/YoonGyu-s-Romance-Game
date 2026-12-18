@@ -1,0 +1,246 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weekend.gd" id="1_weekend"]
+[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
+[ext_resource type="Texture2D" uid="uid://tlfqwuw3nr06" path="res://미연시 게임 자료/배경/윤규 방 사진.png" id="bg_room"]
+[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="dlg_player"]
+[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
+[ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
+[ext_resource type="Script" uid="uid://36qt114vn610" path="res://scripts/choice_container.gd" id="ui_choices"]
+[ext_resource type="Script" uid="uid://elbx7gfuijk3" path="res://scripts/choice_button.gd" id="ui_choice_btn"]
+[ext_resource type="Script" path="res://scripts/action_menu.gd" id="action_menu"]
+[ext_resource type="PackedScene" path="res://scenes/phone_dm.tscn" id="phone_dm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.07, 0.055, 0.11, 0.72)
+border_width_left = 4
+border_color = Color(1, 0.7, 0.8, 0.9)
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_summary"]
+bg_color = Color(0.07, 0.055, 0.11, 0.9)
+border_width_top = 4
+border_color = Color(1, 0.7, 0.8, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="Weekend" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("ui_theme")
+script = ExtResource("1_weekend")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("bg_room")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DialoguePlayer" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("dlg_player")
+embedded = true
+
+[node name="ChoiceContainer" type="VBoxContainer" parent="DialoguePlayer"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 220.0
+offset_right = 1610.0
+offset_bottom = 640.0
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("ui_choices")
+
+[node name="ChoiceButton1" type="Button" parent="DialoguePlayer/ChoiceContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+script = ExtResource("ui_choice_btn")
+
+[node name="ChoiceButton2" type="Button" parent="DialoguePlayer/ChoiceContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+script = ExtResource("ui_choice_btn")
+
+[node name="ChoiceButton3" type="Button" parent="DialoguePlayer/ChoiceContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+script = ExtResource("ui_choice_btn")
+
+[node name="DialogueBox" type="TextureRect" parent="DialoguePlayer"]
+layout_mode = 0
+offset_top = 660.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("ui_box")
+expand_mode = 1
+
+[node name="CharacterNameLabel" type="Label" parent="DialoguePlayer"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 762.0
+offset_right = 1000.0
+offset_bottom = 818.0
+script = ExtResource("ui_name")
+
+[node name="DialogueLabel" type="RichTextLabel" parent="DialoguePlayer"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 850.0
+offset_right = 1620.0
+offset_bottom = 1050.0
+mouse_filter = 2
+scroll_active = false
+
+[node name="NextIndicator" type="Polygon2D" parent="DialoguePlayer"]
+visible = false
+position = Vector2(1647, 992)
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-13, -8, 13, -8, 0, 9)
+
+[node name="ActionMenu" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("action_menu")
+
+[node name="Buttons" type="VBoxContainer" parent="ActionMenu"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 300.0
+offset_right = 1610.0
+offset_bottom = 820.0
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("ui_choices")
+
+[node name="Prompt" type="Label" parent="ActionMenu"]
+layout_mode = 0
+offset_left = 310.0
+offset_top = 190.0
+offset_right = 1610.0
+offset_bottom = 260.0
+theme_override_font_sizes/font_size = 40
+text = "무엇을 할까?"
+horizontal_alignment = 1
+
+[node name="Hud" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_top = 40.0
+offset_right = 360.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="Margin" type="MarginContainer" parent="Hud"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Hud/Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DayLabel" type="Label" parent="Hud/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+text = "금요일 · 밤"
+
+[node name="Summary" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Summary"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.03, 0.07, 0.55)
+
+[node name="Panel" type="PanelContainer" parent="Summary"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -560.0
+offset_top = -360.0
+offset_right = 560.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_summary")
+
+[node name="Margin" type="MarginContainer" parent="Summary/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="Summary/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Summary/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 48
+text = "일요일 밤 — 이번 주 정리"
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Summary/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 34
+text = "은별 호감도  0 → 0  (+0)"
+
+[node name="NextButton" type="Button" parent="Summary/Panel/Margin/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 100)
+text = "다음"
+
+[node name="PhoneDM" parent="." instance=ExtResource("phone_dm")]
+layout_mode = 1
+
+[node name="BlackScreen" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

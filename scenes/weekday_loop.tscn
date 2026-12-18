@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
 [ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
 [ext_resource type="Script" uid="uid://36qt114vn610" path="res://scripts/choice_container.gd" id="ui_choices"]
+[ext_resource type="Script" path="res://scripts/action_menu.gd" id="action_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 bg_color = Color(0.07, 0.055, 0.11, 0.72)
@@ -86,6 +87,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("action_menu")
 
 [node name="Buttons" type="VBoxContainer" parent="ActionMenu"]
 layout_mode = 0
