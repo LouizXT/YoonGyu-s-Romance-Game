@@ -26,6 +26,9 @@ const YUNSEO: String = "yunseo" # 윤서
 ## 공략 대상 목록. 민아는 포함 여부가 미정이라 넣지 않았다.
 ## 캐릭터를 추가할 때는 상수 하나를 만들고 이 배열에 넣기만 하면 된다.
 const CHARACTER_IDS: Array[String] = [EUNBYEOL, EUNWOO, YUNSEO]
+## 새 게임을 시작할 때의 호감도 (설계 문서 값, #55). 여기 없는 캐릭터는 0 에서 시작한다.
+## 시작 30 이 없으면 평일 최선(+42)으로도 약속 기준 60 에 닿지 못한다.
+const INITIAL_AFFECTION: Dictionary = {EUNBYEOL: 30}
 
 ## 요일 id와 화면 표시 이름. day % 7 이 이 배열의 번호다. 0 = 월요일. (#53)
 const WEEKDAY_IDS: Array[String] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -71,7 +74,21 @@ var appointment: String = ""
 var appointment_done: bool = false
 
 
-## 새 게임 상태로 되돌린다. 시그널은 내지 않는다.
+func _ready() -> void:
+	# 타이틀을 거치지 않고 씬을 바로 실행(F6)해도 시작 호감도가 들어 있게 한다. (#55)
+	start_new_game()
+
+
+## 새 게임을 시작한다 (#55): reset() 으로 모두 비우고 시작 호감도(INITIAL_AFFECTION)를 넣는다.
+## 타이틀의 게임 시작 버튼과 엔딩이 끝나 타이틀로 돌아갈 때 부른다. 시그널은 내지 않는다.
+func start_new_game() -> void:
+	reset()
+	for id in INITIAL_AFFECTION:
+		affection[id] = INITIAL_AFFECTION[id]
+	start_week()
+
+
+## 새 게임 상태로 되돌린다. 시그널은 내지 않는다. 시작 호감도는 넣지 않는다 (start_new_game 참고).
 func reset() -> void:
 	affection.clear()
 	flags.clear()

@@ -31,7 +31,7 @@ dialogue_resource = ExtResource("dlg_script")
 end_pause_before_black = 1.0
 end_black_duration = 0.6
 end_pause_after_black = 0.0
-next_scene_path = "uid://m31j7l2xl3ih"
+next_scene_path = "res://scenes/weekday_loop.tscn"
 
 [node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1567648205]
 layout_mode = 0

@@ -9,6 +9,9 @@ extends Control
 ##   [#blackout]        대화창을 내리고 화면을 검게 덮은 뒤(회상) 다시 올림. 검은 화면은 대화창 뒤에 남는다
 ## 선택지 태그:
 ##   - 선택지 문구 [#goto=res://scenes/씬.tscn]   고르면 그 씬으로 바로 이동
+##   - 선택지 문구 [#show_locked] [if 조건]       조건이 안 맞아도 숨기지 않고 회색으로 잠가 보여 준다 (#55)
+##       잠긴 선택지는 누를 수 없다. 태그가 없는 선택지는 조건이 안 맞으면 예전처럼 숨는다.
+##       조건 [if ...] 은 태그 뒤에 쓴다. 앞에 쓰면 뒤의 태그까지 조건식으로 읽힌다.
 ##
 ## 다른 씬 안에 넣어 쓰기 (#53, embedded = true):
 ##   씬이 열려도 자동으로 시작하지 않는다. play(대본, 제목) 으로 원하는 장면을 재생하고,
@@ -308,11 +311,15 @@ func _show_choices() -> void:
 	is_choosing = true
 	offered_responses = []
 	_set_next_indicator(false)
-	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed)
+	# 조건이 안 맞는 선택지는 숨긴다. 단, [#show_locked] 태그가 있으면 잠근 채로 보여 준다 (#55)
+	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed or r.tags.has("show_locked"))
 
 	for i in choice_buttons.size():
 		var button: Button = choice_buttons[i]
 		button.visible = i < responses.size()
+		# 버튼은 재사용되므로 잠김 상태를 매번 정한다 (보이지 않는 버튼은 풀어 둔다)
+		if button.has_method("set_locked"):
+			button.set_locked(button.visible and not responses[i].is_allowed)
 		if button.visible:
 			button.text = responses[i].text
 	offered_responses = responses
@@ -328,6 +335,9 @@ func _on_choice_pressed(index: int) -> void:
 	if not is_choosing or is_leaving or index >= offered_responses.size():
 		return
 	var response: DialogueResponse = offered_responses[index]
+	# 잠긴 선택지는 고를 수 없다 (버튼도 disabled 지만 한 번 더 막는다, #55)
+	if not response.is_allowed:
+		return
 	# await 전에 바로 선택을 끝내, 같은 프레임에 들어온 다른 버튼 입력은 무시한다.
 	# 선택지가 사라지는 동안 클릭이 대사를 넘기지 않도록 is_transitioning 으로 막는다.
 	offered_responses = []

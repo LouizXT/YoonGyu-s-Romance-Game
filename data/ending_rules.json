@@ -1,0 +1,20 @@
+{
+	"_comment": "엔딩 판정 규칙 (#55). 수치·문구는 모두 임시값이다. 판정은 scripts/ending.gd 의 judge() 한 곳에서만 한다. 자세한 내용은 docs/ENDING.md.",
+	"eunbyeol": {
+		"min_affection": 85,
+		"clues": ["clue_eunbyeol_volunteer"],
+		"moment": {"dialogue": "res://dialogue/ending/moment_eunbyeol.dialogue", "title": "start"},
+		"choice_flag": "moment_eunbyeol_opened",
+		"endings": {
+			"happy": {"name": "해피 엔딩", "dialogue": "res://dialogue/ending/endings_eunbyeol.dialogue", "title": "happy"},
+			"normal": {"name": "노멀 엔딩", "dialogue": "res://dialogue/ending/endings_eunbyeol.dialogue", "title": "normal"},
+			"bad": {"name": "배드 엔딩", "dialogue": "res://dialogue/ending/endings_eunbyeol.dialogue", "title": "bad"}
+		},
+		"bad_hints": {
+			"no_appointment": "[자리표시] 은별과 주말 약속을 잡지 못했다. 호감도가 약속 기준에 닿았다면 달랐을지 모른다.",
+			"appointment_skipped": "[자리표시] 주말 약속만 잡고 데이트는 하지 않았다.",
+			"date_failed": "[자리표시] 데이트가 어색하게 끝났다. 장소와 대화 선택이 갈림길이었다.",
+			"low_affection": "[자리표시] 데이트까지 했지만 호감도가 모자랐다. 평일에 더 가까워졌어야 했다."
+		}
+	}
+}

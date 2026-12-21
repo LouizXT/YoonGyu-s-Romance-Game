@@ -58,4 +58,10 @@ godot --headless --path . --script tests/test_game_state.gd     # GameState 단�
 
 ## 아직 없는 것 (이슈 #53 Non-goals)
 
-교내 장소 지도, 동아리, 체력·시간 자원, 은우·윤서, 기존 Scene 1~11 재배치, 실제 대사. 타이틀·본편 흐름에도 아직 연결하지 않았다. 에디터에서 `scenes/weekday_loop.tscn` 을 열고 "현재 씬 실행"(F6)으로 플레이한다.
+교내 장소 지도, 동아리, 체력·시간 자원, 은우·윤서, 기존 Scene 1~11 재배치, 실제 대사.
+
+## 본편과의 연결 (#55)
+
+타이틀의 "게임 시작" → Scene 1 → … → Scene 11 → 이 평일 루프 → 주말 → 엔딩 → 타이틀로 이어진다. `scenes/scene11.tscn` 의 `next_scene_path` 가 `res://scenes/weekday_loop.tscn` 이다. 제작진 화면은 타이틀의 "제작진" 버튼으로 계속 볼 수 있다. 에디터에서 이 씬만 "현재 씬 실행"(F6)으로 열어도 `GameState` 가 시작될 때 은별 시작 호감도 30 이 들어 있다.
+
+시작 호감도는 `GameState.INITIAL_AFFECTION`(은별 30, 설계 문서 값)이고, 새 게임은 `GameState.start_new_game()` 이 만든다. 평일 최선(+42)이면 72 라서 약속 기준 60 에 닿는다.
