@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://0j4wy08ldj5n"
+path="res://.godot/imported/moment_eunbyeol.dialogue-302d7552fa88a31ae8c52b731a438184.tres"
+
+[deps]
+
+source_file="res://dialogue/ending/moment_eunbyeol.dialogue"
+dest_files=["res://.godot/imported/moment_eunbyeol.dialogue-302d7552fa88a31ae8c52b731a438184.tres"]
+
+[params]
+
+defaults=true

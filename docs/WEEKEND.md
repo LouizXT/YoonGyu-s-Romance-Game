@@ -13,7 +13,7 @@
 | `dialogue/weekend/dm_eunbyeol.dialogue` | 금요일 밤 은별 DM (자리표시 대사) |
 | `dialogue/weekend/date_eunbyeol.dialogue` | 은별 일반 데이트 (자리표시 대사) |
 | `dialogue/weekend/activities.dialogue` | 집에서 공부, 범서·승호와 놀기 (자리표시 대사) |
-| `scenes/ending_placeholder.tscn`, `scripts/ending_placeholder.gd` | 엔딩 판정(#55) 자리표시 씬 |
+| `scenes/ending.tscn`, `scripts/ending.gd` | 엔딩 판정 씬 (#55, 자세한 내용은 `docs/ENDING.md`) |
 | `scripts/GameState.gd` | 주말 시간대, 이번 주 시작 호감도, 약속 상태·약속 규칙 추가 |
 | `scripts/dialogue_player.gd` | `extra_game_states` 추가 (기본값 비어 있음, 기존 씬은 그대로) |
 
@@ -111,10 +111,9 @@ DM 대본은 약속을 건 직후 이 결과로만 분기한다. 답장 버튼�
 
 ## 다음 단계(엔딩 판정, #55)로 넘기는 지점
 
-- `scripts/weekend.gd` 의 `NEXT_STAGE_SCENE_PATH` 상수(= 씬의 `next_scene_path` 기본값)가 다음 단계 씬 경로다. 지금은 자리표시 씬 `scenes/ending_placeholder.tscn` 이다.
-- #55 에서 엔딩 판정 씬을 만들면 이 상수를 바꾸고 자리표시 씬을 지운다.
+- `scripts/weekend.gd` 의 `NEXT_STAGE_SCENE_PATH` 상수(= 씬의 `next_scene_path` 기본값)가 다음 단계 씬 경로다. 엔딩 판정 씬 `scenes/ending.tscn` 이다 (#55, `docs/ENDING.md`).
 - 정리 화면에서 "다음"을 누르면, 씬을 바꾸기 직전에 `weekend_finished` 시그널이 나온다.
-- 넘어갈 때 `GameState` 는 일요일 밤(`day = 6`, `time_slot = 2`)에 멈춰 있다. 판정에 쓸 수 있는 값: `get_affection("eunbyeol")`, `appointment` / `appointment_done`, 플래그 `date_result_eunbyeol`.
+- 넘어갈 때 `GameState` 는 일요일 밤(`day = 6`, `time_slot = 2`)에 멈춰 있다. 판정에 쓰는 값: `get_affection("eunbyeol")`, `appointment` / `appointment_done`, 플래그 `date_result_eunbyeol`.
 
 ## 테스트
 
@@ -128,7 +127,7 @@ godot --headless --path . --script tests/test_game_state.gd    # GameState 단�
 
 - 호감도 0/29/30/59/60/80/100 에서 `get_appointment_result()` 결과
 - 호감도 0/30/59/60/80 에서 DM 창을 실제로 재생: 약속 성사 여부, "입력 중…" 표시, 답장 버튼 수, 거절·답 없음 대사
-- 약속 있음(이번 주 시작 40, 금요일 62): DM → 토 오전 데이트(첫 메뉴에만 데이트) → 나머지 칸 → 일요일 밤 정리 "40 → 90 (+50)", 데이트 성공 → 자리표시 씬 도착
+- 약속 있음(이번 주 시작 40, 금요일 62): DM → 토 오전 데이트(첫 메뉴에만 데이트) → 나머지 칸 → 일요일 밤 정리 "40 → 90 (+50)", 데이트 성공 → 엔딩 판정 씬 도착
 - 약속 없음(호감도 30): 4칸 모두 메뉴에 데이트가 없음, 정리 "30 → 30 (+0)", 약속 없음
 
 대본 수치를 바꾸면 테스트의 기대 호감도도 함께 바꾼다.

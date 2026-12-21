@@ -40,7 +40,9 @@ const EXPECTED_DELTAS: Dictionary = {
 	"3:2": 3, # 목 점심 고정 이벤트 (+3)
 	"4:2": 3, "4:3": 5,
 }
-const EXPECTED_FINAL_AFFECTION: int = 24
+## 시작 호감도 30 (GameState.INITIAL_AFFECTION, #55) + 평일 변화 24
+const START_AFFECTION: int = 30
+const EXPECTED_FINAL_AFFECTION: int = 54
 
 var _failures: int = 0
 var _checks: int = 0
@@ -60,7 +62,9 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game_state: Node = root.get_node("GameState")
-	game_state.reset()
+	# 타이틀의 게임 시작과 같은 새 게임 상태: 은별 시작 호감도 30 (#55)
+	game_state.start_new_game()
+	_check(game_state.get_affection("eunbyeol") == START_AFFECTION, "새 게임의 은별 시작 호감도 %d" % START_AFFECTION)
 	Engine.time_scale = TIME_SCALE
 
 	change_scene_to_file(LOOP_SCENE_PATH)

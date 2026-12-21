@@ -54,7 +54,11 @@ func _new_state() -> Node:
 func _test_affection() -> void:
 	print("[호감도]")
 	var gs: Node = _new_state()
-	_check(gs.get_affection(GameStateScript.EUNBYEOL) == 0, "처음 호감도는 0")
+	# 새 인스턴스는 _ready 에서 start_new_game() 을 불러 은별 시작 호감도 30 으로 시작한다 (#55)
+	_check(gs.get_affection(GameStateScript.EUNBYEOL) == 30, "처음 은별 호감도는 시작 호감도 30")
+	_check(gs.get_affection("eunwoo") == 0 and gs.get_affection("yunseo") == 0, "은우·윤서는 0에서 시작")
+	gs.reset() # 아래 계산은 0 에서 시작한다
+	_check(gs.get_affection(GameStateScript.EUNBYEOL) == 0, "reset 하면 시작 호감도도 비워짐")
 	gs.add_affection(GameStateScript.EUNBYEOL, 5)
 	_check(gs.get_affection("eunbyeol") == 5, "+5 하면 5")
 	gs.add_affection("eunbyeol", -2)
@@ -117,12 +121,22 @@ func _test_reset() -> void:
 	gs.reset()
 	_check(gs.get_affection("eunbyeol") == 0, "reset 후 호감도 0")
 	_check(not gs.has_flag("x"), "reset 후 플래그 없음")
+	gs.add_affection("eunbyeol", 50)
+	gs.add_affection("eunwoo", 9)
+	gs.set_flag("clue", true)
+	gs.set_time(7, 0)
+	gs.set_appointment("eunbyeol")
+	gs.start_new_game()
+	_check(gs.get_affection("eunbyeol") == 30 and gs.get_affection("eunwoo") == 0, "start_new_game 후 은별 30, 나머지 0 (#55)")
+	_check(not gs.has_flag("clue") and gs.day == 0 and gs.time_slot == 0 and not gs.has_appointment(), "start_new_game 후 플래그·날짜·약속이 비워짐")
+	_check(gs.get_week_start_affection("eunbyeol") == 30, "start_new_game 후 이번 주 시작 호감도도 30")
 	gs.free()
 
 
 func _test_dict_round_trip() -> void:
 	print("[to_dict / from_dict]")
 	var gs: Node = _new_state()
+	gs.reset() # 시작 호감도 30 을 비우고 42 에서 시작 (#55)
 	gs.add_affection("eunbyeol", 42)
 	gs.add_affection("eunwoo", 7)
 	gs.set_flag("met_eunbyeol", true)

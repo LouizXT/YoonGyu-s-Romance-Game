@@ -10,8 +10,7 @@ extends Control
 ##   4. "다음" 을 누르면 weekend_finished 시그널을 낸 뒤 next_scene_path 로 씬을 바꾼다.
 ##
 ## 다음 단계(엔딩 판정, #55)로 넘기는 지점:
-##   기본값은 NEXT_STAGE_SCENE_PATH(지금은 자리표시 씬 scenes/ending_placeholder.tscn)다.
-##   #55 에서 엔딩 판정 씬을 만들면 이 상수나 씬의 next_scene_path 만 바꾸면 된다.
+##   기본값은 NEXT_STAGE_SCENE_PATH(엔딩 판정 씬 scenes/ending.tscn)다.
 ##   이때 GameState 는 일요일 밤(day 6, time_slot 2)에 멈춰 있다. 다음 주 월요일은 GameState.set_time(day + 1, 0).
 
 ## 단계가 시작될 때 낸다. phase 는 "friday_dm", "weekend_slots", "sunday_night".
@@ -24,11 +23,11 @@ signal menu_shown(labels: Array)
 signal action_chosen(index: int)
 ## 일요일 밤 정리 화면을 띄웠을 때 낸다. text 는 화면에 보이는 정리 문구.
 signal summary_shown(text: String)
-## 일요일 밤 정리까지 끝났을 때, 씬을 바꾸기 직전에 낸다. 엔딩 판정(#55)이 이어받는 지점.
+## 일요일 밤 정리까지 끝났을 때, 씬을 바꾸기 직전에 낸다. 엔딩 판정(#55, scenes/ending.tscn)이 이어받는 지점.
 signal weekend_finished
 
-## 다음 단계 씬. #55 에서 엔딩 판정 씬으로 바꾼다.
-const NEXT_STAGE_SCENE_PATH: String = "res://scenes/ending_placeholder.tscn"
+## 다음 단계 씬: 엔딩 판정 (#55)
+const NEXT_STAGE_SCENE_PATH: String = "res://scenes/ending.tscn"
 const SCHEDULE_PATH: String = "res://data/weekend_schedule.json"
 ## 주말 칸: [이번 주 월요일부터 센 날짜, 주말 시간대 번호(GameState.WEEKEND_SLOT_IDS)]
 const WEEKEND_SLOTS: Array = [[5, 0], [5, 1], [6, 0], [6, 1]]

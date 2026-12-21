@@ -1,0 +1,20 @@
+# 은별 루트 결정적 순간 (#55). 일요일 밤 정리 뒤에 재생된다.
+# 모두 자리표시 대사다. 은별이 사라졌던 이유 같은 설정은 작가진이 정한다. 여기서 지어내지 않는다.
+#
+# 첫 번째 선택지는 단서 플래그(clue_eunbyeol_volunteer)가 있어야 열린다.
+# 단서가 없으면 숨기지 않고 회색으로 잠긴 채 보인다 ([#show_locked] 태그, scripts/dialogue_player.gd).
+# 조건 [if ...] 은 태그 [#...] 뒤에 쓴다. 조건이 앞에 오면 뒤의 태그까지 조건식으로 읽힌다.
+# 열린 선택지를 고르면 플래그 moment_eunbyeol_opened 를 남긴다. 엔딩 판정(data/ending_rules.json)이 읽는다.
+
+~ start
+(일요일 밤. 은별에게서 연락이 왔다.)
+은별: [자리표시] 잠깐 얘기할 수 있어?
+주인공: [자리표시] …응.
+- [자리표시] 봉사 얘기, 들었어 [#show_locked] [if GameState.has_flag("clue_eunbyeol_volunteer")]
+	do GameState.set_flag("moment_eunbyeol_opened", true)
+	은별: [자리표시] …어떻게 알았어?
+- [자리표시] 괜찮아, 말하고 싶을 때 말해
+	은별: [자리표시] 고마워.
+- [자리표시] 아무것도 아니야
+	은별: [자리표시] 그래…
+=> END

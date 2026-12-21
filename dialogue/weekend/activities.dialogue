@@ -13,4 +13,8 @@
 범서: [자리표시] 야, 오늘은 내가 쏜다!
 승호: [자리표시] 그러고 보니 은별이 주말마다 봉사 다닌다던데?
 주인공: [자리표시] …그래?
+# 단서: 은별의 봉사 이야기 (#55). 결정적 순간의 첫 선택지를 연다. 안내문은 처음 얻을 때만 나온다.
+if not GameState.has_flag("clue_eunbyeol_volunteer")
+	(단서를 얻었다. 은별은 주말마다 봉사를 다닌다.)
+do GameState.set_flag("clue_eunbyeol_volunteer", true)
 => END
