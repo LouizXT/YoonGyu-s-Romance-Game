@@ -12,6 +12,8 @@ func _ready():
 func _on_start_button_pressed():
 	# 1. 클릭 중복 방지 (버튼 비활성화)
 	self.disabled = true
+	# 새 게임: 호감도·플래그를 비우고 시작 호감도를 넣는다 (#55)
+	GameState.start_new_game()
 	
 	# 2. 페이드 아웃 효과 (0.5초 동안 검은색으로)
 	var tween = create_tween()

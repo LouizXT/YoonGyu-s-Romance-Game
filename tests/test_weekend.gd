@@ -16,9 +16,9 @@ const GameStateScript = preload("res://scripts/GameState.gd")
 const WEEKEND_SCENE_PATH: String = "res://scenes/weekend.tscn"
 const PHONE_DM_SCENE_PATH: String = "res://scenes/phone_dm.tscn"
 const DM_DIALOGUE_PATH: String = "res://dialogue/weekend/dm_eunbyeol.dialogue"
-## 다음 단계 자리표시 씬 (weekend.gd 의 NEXT_STAGE_SCENE_PATH).
+## 다음 단계 엔딩 판정 씬 (weekend.gd 의 NEXT_STAGE_SCENE_PATH, #55).
 ## 주말 스크립트를 preload 하면 autoload(GameState)가 등록되기 전에 컴파일돼 실패하므로 경로를 따로 적는다.
-const NEXT_STAGE_SCENE_PATH: String = "res://scenes/ending_placeholder.tscn"
+const NEXT_STAGE_SCENE_PATH: String = "res://scenes/ending.tscn"
 const TIME_SCALE: float = 10.0
 ## 실제 시간 기준 제한 (한 번의 진행마다)
 const TIMEOUT_MSEC: int = 120000
@@ -197,7 +197,7 @@ func _play_weekend(dm_reply: int, slot_labels: Array, date_choices: Array) -> Di
 	if weekend == null or not weekend.has_signal("weekend_finished"):
 		log["timed_out"] = true
 		return log
-	_check(weekend.next_scene_path == NEXT_STAGE_SCENE_PATH, "다음 단계 씬 경로가 엔딩 판정 자리표시 씬 (%s)" % weekend.next_scene_path)
+	_check(weekend.next_scene_path == NEXT_STAGE_SCENE_PATH, "다음 단계 씬 경로가 엔딩 판정 씬 (%s)" % weekend.next_scene_path)
 
 	var pending := {"menu": false, "reply": false}
 	weekend.slot_started.connect(func(day, time_slot): log["slots"].append([day, time_slot]))
@@ -307,10 +307,9 @@ func _check_arrival(game_state: Node, log: Dictionary) -> void:
 	_check(log["finished"], "weekend_finished 시그널이 나옴")
 	_check(game_state.day == 6 and game_state.time_slot == 2, "GameState 가 일요일 밤에서 멈춤 (day %d, time_slot %d)" % [game_state.day, game_state.time_slot])
 	var arrived_path: String = current_scene.scene_file_path if current_scene else "(없음)"
-	_check(_arrived(), "다음 단계 자리표시 씬에 도착: %s" % arrived_path)
+	_check(_arrived(), "다음 단계 엔딩 판정 씬에 도착: %s" % arrived_path)
 	if _arrived():
-		var info: Label = current_scene.get_node("InfoLabel")
-		_check(info.text.contains("은별 호감도: %d" % game_state.get_affection("eunbyeol")), "자리표시 씬이 최종 호감도를 표시")
+		_check(current_scene.has_signal("ending_decided"), "엔딩 판정 씬 스크립트가 붙어 있음")
 
 
 func _arrived() -> bool:

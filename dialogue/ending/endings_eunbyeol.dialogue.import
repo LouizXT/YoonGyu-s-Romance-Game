@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://cbx716biajpay"
+path="res://.godot/imported/endings_eunbyeol.dialogue-db1af3aade73b8826900a3fa743bdb6d.tres"
+
+[deps]
+
+source_file="res://dialogue/ending/endings_eunbyeol.dialogue"
+dest_files=["res://.godot/imported/endings_eunbyeol.dialogue-db1af3aade73b8826900a3fa743bdb6d.tres"]
+
+[params]
+
+defaults=true
