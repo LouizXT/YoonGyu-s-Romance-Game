@@ -40,6 +40,7 @@ func _run() -> void:
 	Engine.time_scale = TIME_SCALE
 	_test_decide()
 	_test_bad_hints()
+	await _test_hint_lines()
 	await _test_clue_scene()
 	await _test_locked_choices()
 	# 호감도, 단서 있음?, 고를 선택지 번호, 기대 엔딩
@@ -102,6 +103,28 @@ func _test_bad_hints() -> void:
 	_check(ending.get_bad_hint() == hints["low_affection"], "데이트 성공했지만 호감도 부족 → low_affection")
 	_check(_unique(hints.values()), "네 힌트 문구가 서로 다름")
 	ending.free()
+	_game_state.start_new_game()
+
+
+## 네 힌트가 실제 카드 Label 에서 각각 한 줄인지 본다.
+func _test_hint_lines() -> void:
+	print("[배드 힌트: 카드에서 한 줄]")
+	var packed: PackedScene = load(ENDING_SCENE_PATH)
+	var holder: Control = packed.instantiate()
+	root.add_child(holder) # 이 씬은 스스로 진행을 시작하지만 카드 Label 만 쓴다
+	holder.set_process_input(false)
+	await process_frame
+	var label: Label = holder.card_text
+	holder.card_panel.visible = true
+	var hints: Dictionary = holder.get_rule().get("bad_hints", {})
+	for key in hints:
+		label.text = hints[key]
+		await process_frame
+		await process_frame
+		_check(label.get_line_count() == 1, "힌트 %s 가 카드에서 한 줄 (%d줄, 폭 %d)" % [key, label.get_line_count(), int(label.size.x)])
+	holder.queue_free()
+	await process_frame
+	current_scene = null
 	_game_state.start_new_game()
 
 
