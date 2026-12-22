@@ -1,4 +1,4 @@
-extends Control
+extends "res://scripts/stage.gd"
 ## 엔딩 판정 최소판 (#55).
 ## 주말 단계(weekend.gd)가 일요일 밤 정리 뒤 이 씬으로 넘어온다. 한 씬 안에서 아래 순서로 진행한다.
 ##   1. 결정적 순간: 은별 루트 대본(dialogue/ending/moment_eunbyeol.dialogue)을 재생한다.
@@ -32,14 +32,11 @@ const CHARACTER_ID: String = "eunbyeol"
 const CHARACTER_NAME: String = "은별"
 
 @export_file("*.tscn") var title_scene_path: String = TITLE_SCENE_PATH
-@export var fade_duration: float = 0.6
 
-@onready var dialogue_player: Control = $DialoguePlayer
 @onready var card_panel: Control = $Card
 @onready var card_title: Label = $Card/Panel/Margin/VBox/Title
 @onready var card_text: Label = $Card/Panel/Margin/VBox/Text
 @onready var title_button: Button = $Card/Panel/Margin/VBox/TitleButton
-@onready var black_screen: ColorRect = $BlackScreen
 
 var rules: Dictionary = {}
 ## 판정 결과 ("happy" / "normal" / "bad"). 판정 전에는 "".
@@ -56,15 +53,7 @@ func _ready() -> void:
 
 ## 판정 규칙 JSON 을 읽는다. 읽지 못하면 빈 Dictionary.
 static func load_rules(path: String) -> Dictionary:
-	var text := FileAccess.get_file_as_string(path)
-	if text == "":
-		push_error("ending: 판정 규칙 파일을 읽지 못했습니다: %s" % path)
-		return {}
-	var data = JSON.parse_string(text)
-	if not data is Dictionary:
-		push_error("ending: 판정 규칙 파일 형식이 잘못됐습니다: %s" % path)
-		return {}
-	return data
+	return load_json(path)
 
 
 func get_rule() -> Dictionary:
@@ -118,16 +107,11 @@ func build_card_text(kind: String) -> String:
 
 
 func _run_ending() -> void:
-	black_screen.visible = true
-	black_screen.color.a = 1.0
-	var fade_in := create_tween()
-	fade_in.tween_property(black_screen, "color:a", 0.0, fade_duration)
-	await fade_in.finished
-	black_screen.visible = false
+	await fade_in()
 
 	# 1. 결정적 순간
 	phase_started.emit("moment")
-	await _play_scene(get_rule().get("moment", {}))
+	await play_scene(get_rule().get("moment", {}))
 
 	# 2. 판정
 	result = judge()
@@ -136,7 +120,7 @@ func _run_ending() -> void:
 	# 3. 엔딩 장면
 	phase_started.emit("ending_scene")
 	var ending_entry: Dictionary = get_rule().get("endings", {}).get(result, {})
-	await _play_scene(ending_entry)
+	await play_scene(ending_entry)
 
 	# 4. 엔딩 카드
 	phase_started.emit("card")
@@ -144,16 +128,6 @@ func _run_ending() -> void:
 
 	# 5. 새 게임 상태로 타이틀 복귀
 	_finish_ending()
-
-
-## 장면 하나({"dialogue": 경로, "title": 제목})를 재생하고 끝날 때까지 기다린다.
-func _play_scene(scene_entry: Dictionary) -> void:
-	var resource: DialogueResource = load(scene_entry.get("dialogue", ""))
-	if resource == null:
-		push_error("ending: 대본을 불러오지 못했습니다: %s" % scene_entry)
-		return
-	if dialogue_player.play(resource, scene_entry.get("title", "start")):
-		await dialogue_player.finished
 
 
 func _show_card(ending_entry: Dictionary) -> void:
@@ -172,8 +146,4 @@ func _show_card(ending_entry: Dictionary) -> void:
 func _finish_ending() -> void:
 	GameState.start_new_game()
 	ending_finished.emit()
-	black_screen.visible = true
-	var fade_out := create_tween()
-	fade_out.tween_property(black_screen, "color:a", 1.0, fade_duration)
-	await fade_out.finished
-	get_tree().change_scene_to_file(title_scene_path)
+	await fade_out_to(title_scene_path)

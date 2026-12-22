@@ -1,4 +1,4 @@
-extends Control
+extends "res://scripts/stage.gd"
 ## 평일 루프 최소판 (#53).
 ## 월~금 하루를 등교 → 수업 → 점심 → 방과후 → 하교 시간대로 나눠 진행한다.
 ## 시간대마다 data/weekday_schedule.json 에 적힌 대로
@@ -32,14 +32,11 @@ const LAST_WEEKDAY: int = 4
 @export_file("*.tscn") var next_scene_path: String = WEEKEND_SCENE_PATH
 ## 시간대 사이에 쉬는 시간
 @export var slot_pause: float = 0.4
-@export var fade_duration: float = 0.6
 
-@onready var dialogue_player: Control = $DialoguePlayer
 ## 행동 메뉴 (scripts/action_menu.gd, #54 에서 주말 단계와 함께 쓰도록 분리)
 @onready var action_menu: Control = $ActionMenu
 @onready var day_label: Label = $Hud/Margin/VBox/DayLabel
 @onready var d_day_label: Label = $Hud/Margin/VBox/DDayLabel
-@onready var black_screen: ColorRect = $BlackScreen
 
 var schedule: Dictionary = {}
 ## 지금 메뉴에 떠 있는 버튼들 (테스트에서도 읽는다)
@@ -51,21 +48,8 @@ var action_buttons: Array[Button]:
 func _ready() -> void:
 	action_menu.shown.connect(func(labels: Array): menu_shown.emit(labels))
 	action_menu.chosen.connect(func(index: int): action_chosen.emit(index))
-	schedule = load_schedule(SCHEDULE_PATH)
+	schedule = load_json(SCHEDULE_PATH)
 	_run_week()
-
-
-## 일정 JSON 을 읽는다. 읽지 못하면 빈 Dictionary.
-static func load_schedule(path: String) -> Dictionary:
-	var text := FileAccess.get_file_as_string(path)
-	if text == "":
-		push_error("weekday_loop: 일정 파일을 읽지 못했습니다: %s" % path)
-		return {}
-	var data = JSON.parse_string(text)
-	if not data is Dictionary:
-		push_error("weekday_loop: 일정 파일 형식이 잘못됐습니다: %s" % path)
-		return {}
-	return data
 
 
 ## 요일·시간대의 일정. {"event": {...}} 또는 {"actions": [...]} 꼴로 돌려준다. 없으면 빈 Dictionary.
@@ -94,12 +78,7 @@ func _run_week() -> void:
 	if GameState.get_weekday() == 0 and GameState.time_slot == 0:
 		GameState.start_week()
 
-	black_screen.visible = true
-	black_screen.color.a = 1.0
-	var fade_in := create_tween()
-	fade_in.tween_property(black_screen, "color:a", 0.0, fade_duration)
-	await fade_in.finished
-	black_screen.visible = false
+	await fade_in()
 
 	while true:
 		_update_hud()
@@ -118,24 +97,14 @@ func _run_slot() -> void:
 	var entry := get_slot_entry(GameState.get_weekday_id(), GameState.get_time_slot_id())
 	if entry.has("event"):
 		slot_started.emit(GameState.day, GameState.time_slot, "event")
-		await _play_scene(entry["event"])
+		await play_scene(entry["event"])
 	elif entry.has("actions") and entry["actions"].size() > 0:
 		slot_started.emit(GameState.day, GameState.time_slot, "actions")
 		var index: int = await _choose_action(entry["actions"])
-		await _play_scene(entry["actions"][index])
+		await play_scene(entry["actions"][index])
 	else:
 		slot_started.emit(GameState.day, GameState.time_slot, "none")
 		push_warning("weekday_loop: 일정이 비어 있어 넘어갑니다: %s %s" % [GameState.get_weekday_id(), GameState.get_time_slot_id()])
-
-
-## 장면 하나({"dialogue": 경로, "title": 제목})를 재생하고 끝날 때까지 기다린다.
-func _play_scene(scene_entry: Dictionary) -> void:
-	var resource: DialogueResource = load(scene_entry.get("dialogue", ""))
-	if resource == null:
-		push_error("weekday_loop: 대본을 불러오지 못했습니다: %s" % scene_entry)
-		return
-	if dialogue_player.play(resource, scene_entry.get("title", "start")):
-		await dialogue_player.finished
 
 
 ## 행동 메뉴를 띄우고 고른 번호를 돌려준다.
@@ -161,11 +130,4 @@ func _update_hud() -> void:
 
 func _finish_week() -> void:
 	week_finished.emit()
-	black_screen.visible = true
-	var fade_out := create_tween()
-	fade_out.tween_property(black_screen, "color:a", 1.0, fade_duration)
-	await fade_out.finished
-	if next_scene_path == "":
-		push_warning("weekday_loop: next_scene_path 가 비어 있습니다")
-		return
-	get_tree().change_scene_to_file(next_scene_path)
+	await fade_out_to(next_scene_path)

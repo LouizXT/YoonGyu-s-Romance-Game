@@ -1,4 +1,4 @@
-extends Control
+extends "res://scripts/stage.gd"
 ## 주말 최소판 (#54).
 ## 평일 루프(weekday_loop.gd)가 금요일 하교 뒤 이 씬으로 넘어온다. 한 씬 안에서 아래 순서로 진행한다.
 ##   1. 금요일 밤 DM: 휴대폰 DM 창(phone_dm.tscn)에서 은별에게 주말 약속을 건다.
@@ -39,16 +39,13 @@ const SUMMARY_CHARACTERS: Dictionary = {"eunbyeol": "은별"}
 @export_file("*.tscn") var next_scene_path: String = NEXT_STAGE_SCENE_PATH
 ## 칸 사이에 쉬는 시간
 @export var slot_pause: float = 0.4
-@export var fade_duration: float = 0.6
 
-@onready var dialogue_player: Control = $DialoguePlayer
 @onready var action_menu: Control = $ActionMenu
 @onready var phone_dm: Control = $PhoneDM
 @onready var day_label: Label = $Hud/Margin/VBox/DayLabel
 @onready var summary_panel: Control = $Summary
 @onready var summary_label: Label = $Summary/Panel/Margin/VBox/Text
 @onready var summary_button: Button = $Summary/Panel/Margin/VBox/NextButton
-@onready var black_screen: ColorRect = $BlackScreen
 
 var schedule: Dictionary = {}
 ## 데이트 대본이 set date_score += 1 로 쓰는 점수. 데이트를 시작할 때마다 0 으로 맞춘다.
@@ -71,23 +68,10 @@ func _ready() -> void:
 	action_menu.chosen.connect(func(index: int): action_chosen.emit(index))
 	# 데이트 대본의 set date_score … 가 이 노드를 읽고 쓴다
 	dialogue_player.extra_game_states = [self]
-	schedule = load_schedule(SCHEDULE_PATH)
+	schedule = load_json(SCHEDULE_PATH)
 	_week_base = GameState.day - GameState.get_weekday()
 	_resume = _parse_progress(SaveManager.take_progress(scene_file_path))
 	_run_weekend()
-
-
-## 주말 데이터 JSON 을 읽는다. 읽지 못하면 빈 Dictionary.
-static func load_schedule(path: String) -> Dictionary:
-	var text := FileAccess.get_file_as_string(path)
-	if text == "":
-		push_error("weekend: 주말 데이터 파일을 읽지 못했습니다: %s" % path)
-		return {}
-	var data = JSON.parse_string(text)
-	if not data is Dictionary:
-		push_error("weekend: 주말 데이터 파일 형식이 잘못됐습니다: %s" % path)
-		return {}
-	return data
 
 
 ## 지금 주말 칸 메뉴에 나올 항목들 ({"label", "dialogue", "title"}, 데이트면 "date": 상대 id).
@@ -127,16 +111,12 @@ func _mark_checkpoint(phase: String, slot: int, label: String, auto_save: bool) 
 
 func _run_weekend() -> void:
 	var phase: String = _resume.get("phase", "friday_dm")
-	black_screen.visible = true
-	black_screen.color.a = 1.0
+	# 검은 화면이 덮이기 전에 HUD 를 맞춰 둔다 (fade_in 이 첫 프레임에 화면을 덮는다)
 	if phase == "friday_dm":
 		_set_hud("금요일 · 밤")
 	else:
 		_update_hud()
-	var fade_in := create_tween()
-	fade_in.tween_property(black_screen, "color:a", 0.0, fade_duration)
-	await fade_in.finished
-	black_screen.visible = false
+	await fade_in()
 
 	# 1. 금요일 밤 DM (불러온 경우 이미 지난 단계는 건너뛴다)
 	if phase == "friday_dm":
@@ -186,17 +166,7 @@ func _run_slot() -> void:
 		# 고르는 순간 약속을 쓴 것으로 본다. 같은 주말에 데이트는 한 번만 나온다.
 		GameState.mark_appointment_done()
 		date_score = 0
-	await _play_scene(option)
-
-
-## 장면 하나({"dialogue": 경로, "title": 제목})를 재생하고 끝날 때까지 기다린다.
-func _play_scene(scene_entry: Dictionary) -> void:
-	var resource: DialogueResource = load(scene_entry.get("dialogue", ""))
-	if resource == null:
-		push_error("weekend: 대본을 불러오지 못했습니다: %s" % scene_entry)
-		return
-	if dialogue_player.play(resource, scene_entry.get("title", "start")):
-		await dialogue_player.finished
+	await play_scene(option)
 
 
 ## 일요일 밤 정리 문구. 이번 주 호감도 변화(월요일 등교 → 지금)와 주말 결과.
@@ -246,11 +216,4 @@ func _update_hud() -> void:
 
 func _finish_weekend() -> void:
 	weekend_finished.emit()
-	black_screen.visible = true
-	var fade_out := create_tween()
-	fade_out.tween_property(black_screen, "color:a", 1.0, fade_duration)
-	await fade_out.finished
-	if next_scene_path == "":
-		push_warning("weekend: next_scene_path 가 비어 있습니다")
-		return
-	get_tree().change_scene_to_file(next_scene_path)
+	await fade_out_to(next_scene_path)
