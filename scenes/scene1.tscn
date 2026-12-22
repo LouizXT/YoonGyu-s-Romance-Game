@@ -1,12 +1,11 @@
 [gd_scene format=3 uid="uid://cq3ueighdsyq5"]
 
-[ext_resource type="Script" uid="uid://c73p778rnfsyw" path="res://scripts/scene_1.gd" id="1_nmhtg"]
+[ext_resource type="Script" uid="uid://oppxc41sc1r8" path="res://scripts/scene_music.gd" id="1_nmhtg"]
 [ext_resource type="AudioStream" uid="uid://c3otopis4t7if" path="res://미연시 게임 자료/배경음악, 효과음/씬1 BGM.mp3" id="3_nmhtg"]
 [ext_resource type="Texture2D" uid="uid://tlfqwuw3nr06" path="res://미연시 게임 자료/배경/윤규 방 사진.png" id="3_sprq5"]
 [ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
 [ext_resource type="Resource" uid="uid://bciamimsciysn" path="res://dialogue/scene1.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://dn2y8qayqrnt7" path="res://미연시 게임 자료/배경음악, 효과음/씬1 알람 효과음.mp3" id="5_sprq5"]
-[ext_resource type="Script" uid="uid://p2eut7mtjpo" path="res://scripts/scene1 sfx.gd" id="7_b6skf"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1111000621]
 script = ExtResource("1_nmhtg")
@@ -29,6 +28,3 @@ end_pause_before_black = 1.5
 end_pause_after_black = 0.5
 next_scene_path = "uid://b5ginkxex1tn4"
 start_sfx = ExtResource("5_sprq5")
-
-[node name="SFXPlayer" type="Node" parent="ParallaxLayer/CanvasLayer/Control" unique_id=95724170]
-script = ExtResource("7_b6skf")
