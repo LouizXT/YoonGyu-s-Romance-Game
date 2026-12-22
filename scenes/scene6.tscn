@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b4i43wcvgare"]
 
-[ext_resource type="Script" uid="uid://lhlpxoen7r3i" path="res://scripts/scene_6.gd" id="1_2602l"]
+[ext_resource type="Script" uid="uid://oppxc41sc1r8" path="res://scripts/scene_music.gd" id="1_2602l"]
 [ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_sca3c"]
 [ext_resource type="AudioStream" uid="uid://c1qwvvskhefte" path="res://미연시 게임 자료/배경음악, 효과음/씬3,6 BGM.mp3" id="2_h53vq"]
 [ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
