@@ -1,13 +1,10 @@
 [gd_scene format=3 uid="uid://dscm4vcq87p7k"]
 
 [ext_resource type="Script" uid="uid://d3f7p585xcc7d" path="res://scripts/scene_4_1.gd" id="1_u7qpl"]
-[ext_resource type="Script" uid="uid://dbsuh5rd2vwf" path="res://scripts/dialogue_player.gd" id="2_kujga"]
+[ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
 [ext_resource type="Resource" uid="uid://cmcv4i5p03dk6" path="res://dialogue/scene4-1.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://damrl1a5xt2m7" path="res://미연시 게임 자료/배경음악, 효과음/씬4 BGM.mp3" id="2_q2eoo"]
 [ext_resource type="Texture2D" uid="uid://igt1o4a32x1w" path="res://미연시 게임 자료/배경/교실2.png" id="3_al54i"]
-[ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
-[ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="ui_box"]
-[ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="ui_name"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1514259451]
 script = ExtResource("1_u7qpl")
@@ -22,56 +19,7 @@ texture = ExtResource("3_al54i")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=1396637009]
 
-[node name="Control" type="Control" parent="ParallaxLayer/CanvasLayer" unique_id=5351786]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-theme = ExtResource("ui_theme")
-script = ExtResource("2_kujga")
+[node name="Control" parent="ParallaxLayer/CanvasLayer" unique_id=5351786 instance=ExtResource("dlg_player_scene")]
 dialogue_resource = ExtResource("dlg_script")
 use_sound_manager_fade = true
 next_scene_path = "uid://4gvf2h1cvfjo"
-
-[node name="DialogueBox" type="TextureRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1965916515]
-layout_mode = 0
-offset_top = 660.0
-offset_right = 1920.0
-offset_bottom = 1080.0
-mouse_filter = 2
-texture = ExtResource("ui_box")
-expand_mode = 1
-
-[node name="CharacterNameLabel" type="Label" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1704822615]
-layout_mode = 0
-offset_left = 300.0
-offset_top = 762.0
-offset_right = 1000.0
-offset_bottom = 818.0
-script = ExtResource("ui_name")
-
-[node name="DialogueLabel" type="RichTextLabel" parent="ParallaxLayer/CanvasLayer/Control" unique_id=94518811]
-layout_mode = 0
-offset_left = 300.0
-offset_top = 850.0
-offset_right = 1620.0
-offset_bottom = 1050.0
-scroll_active = false
-
-[node name="NextIndicator" type="Polygon2D" parent="ParallaxLayer/CanvasLayer/Control" unique_id=1098047453]
-visible = false
-position = Vector2(1647, 992)
-color = Color(1, 1, 1, 0.9)
-polygon = PackedVector2Array(-13, -8, 13, -8, 0, 9)
-
-[node name="BlackScreen" type="ColorRect" parent="ParallaxLayer/CanvasLayer/Control" unique_id=78328129]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 1880.0
-offset_bottom = 1040.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 1)

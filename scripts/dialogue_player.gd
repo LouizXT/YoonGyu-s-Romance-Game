@@ -1,7 +1,9 @@
 extends Control
 ## 모든 대사 씬이 함께 쓰는 대사 재생기 (#51).
 ## 대사·화자·선택지는 dialogue/*.dialogue 대본에 있고, 이 스크립트는 화면에 보여 주는 일만 한다.
+## 대화창 모양(노드 묶음)은 scenes/dialogue_player.tscn 한 곳에 있고, 각 씬은 이 씬을 인스턴스로 넣는다 (#84).
 ## 씬마다 다른 연출 시간은 아래 @export 값으로 씬 파일에서 맞춘다.
+## 이 스크립트는 그 씬의 루트(DialoguePlayer)에 붙어 있어야 한다. 아래 자식 노드를 이름으로 찾는다.
 ##
 ## 대본에서 쓸 수 있는 연출 태그 (그 대사를 보여 주기 직전에 적용):
 ##   [#sfx=이름]        sfx_by_tag[이름] 효과음 재생
@@ -25,10 +27,12 @@ signal finished
 @onready var text_label: RichTextLabel = $DialogueLabel
 @onready var character_name_label: Label = $CharacterNameLabel
 @onready var dialogue_box: TextureRect = $DialogueBox
-@onready var black_screen: ColorRect = get_node_or_null("BlackScreen")
-@onready var choice_container: Control = get_node_or_null("ChoiceContainer")
+## embedded 모드에서는 _ready 가 null 로 바꾼다 (검은 화면이 없는 것으로 다룬다)
+@onready var black_screen: ColorRect = $BlackScreen
+## 선택지 버튼은 비어 있다가 _show_choices 가 선택지 수만큼 만든다 (#84)
+@onready var choice_container: Control = $ChoiceContainer
 ## 타이핑이 끝나면 깜박이는 ▼ 표시 (#62)
-@onready var next_indicator: CanvasItem = get_node_or_null("NextIndicator")
+@onready var next_indicator: CanvasItem = $NextIndicator
 
 ## 화자별 이름 색 (#62). 여기에 없는 이름은 DEFAULT_NAME_COLOR
 const NAME_COLORS := {
@@ -40,6 +44,8 @@ const NAME_COLORS := {
 	"윤서": Color("cdb6f2"),
 }
 const DEFAULT_NAME_COLOR := Color("e6e1ea")
+const ChoiceButtonScript := preload("res://scripts/choice_button.gd")
+const CHOICE_BUTTON_HEIGHT := 110.0
 
 @export var dialogue_resource: DialogueResource
 @export var start_title: String = "start"
@@ -95,7 +101,7 @@ var is_leaving := false
 ## 대본을 시작해서 아직 끝나지 않았다 (embedded 모드에서 play() 중복을 막는다)
 var is_playing := false
 var type_tween: Tween
-## ChoiceContainer 의 버튼들. pressed 는 _ready 에서 한 번만 버튼 번호로 연결한다
+## ChoiceContainer 의 버튼들. 선택지가 더 많아지면 _show_choices 가 만들어 붙이고, 만들 때 pressed 를 버튼 번호로 연결한다
 var choice_buttons: Array[Button] = []
 ## 지금 버튼에 걸려 있는 선택지. 고르는 즉시 비워서 같은 프레임의 두 번째 입력을 무시한다
 var offered_responses: Array = []
@@ -110,19 +116,15 @@ func _ready() -> void:
 	_set_next_indicator(false)
 	text_label.bbcode_enabled = true
 	text_label.visible_characters = 0
-	if choice_container:
-		choice_container.visible = false
-		choice_container.modulate.a = 0.0
-		for child in choice_container.get_children():
-			if child is Button:
-				child.pressed.connect(_on_choice_pressed.bind(choice_buttons.size()))
-				choice_buttons.append(child)
+	choice_container.visible = false
+	choice_container.modulate.a = 0.0
 
 	if embedded:
-		# 씬 전환 연출(첫 암전 걷기)은 바깥 씬이 맡는다. play() 를 기다린다
-		if black_screen:
-			black_screen.visible = false
-			black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# 씬 전환 연출(첫 암전 걷기)은 바깥 씬이 맡는다. play() 를 기다린다.
+		# 예전에는 embedded 재생기 안에 BlackScreen 이 없어 [#blackout] 이 화면을 덮지 않았다.
+		# 공용 씬에는 BlackScreen 이 항상 있으므로, 그 동작을 그대로 두려고 숨기고 없는 것으로 다룬다.
+		black_screen.visible = false
+		black_screen = null
 		return
 
 	# 세이브·로드 (#79): 씬이 시작되는 이 시점을 체크포인트로 남기고 자동 저장한다.
@@ -130,16 +132,13 @@ func _ready() -> void:
 	var initial_title := SoundManager.take_start_title(start_title)
 	_mark_story_checkpoint(initial_title)
 
-	if black_screen:
-		black_screen.visible = true
-		black_screen.color = Color(0, 0, 0, 1)
-		var tween := create_tween()
-		tween.tween_property(black_screen, "color:a", 0.0, 1.5)
-		await tween.finished
-		black_screen.visible = false
-		black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	else:
-		await get_tree().create_timer(1.5, false).timeout
+	black_screen.visible = true
+	black_screen.color = Color(0, 0, 0, 1)
+	var tween := create_tween()
+	tween.tween_property(black_screen, "color:a", 0.0, 1.5)
+	await tween.finished
+	black_screen.visible = false
+	black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	if start_sfx:
 		SoundManager.play_sfx(start_sfx)
@@ -311,8 +310,6 @@ func _set_character(character: String) -> void:
 
 ## ▼ 표시를 켜면 0.55초 간격으로 깜박인다 (#62)
 func _set_next_indicator(on: bool) -> void:
-	if next_indicator == null:
-		return
 	if indicator_tween:
 		indicator_tween.kill()
 		indicator_tween = null
@@ -326,7 +323,8 @@ func _set_next_indicator(on: bool) -> void:
 		indicator_tween.tween_callback(func(): next_indicator.modulate.a = 1.0)
 
 
-## 선택지: 씬에 있는 ChoiceContainer 의 버튼에 대본의 선택지 문구를 채운다.
+## 선택지: ChoiceContainer 에 선택지 수만큼 버튼을 두고 대본의 선택지 문구를 채운다 (#84).
+## 버튼이 모자라면 만들어 붙이고, 이미 만든 버튼은 재사용하며 남는 버튼은 숨긴다.
 ## 질문 대사는 대화창에 그대로 남겨 두고 그 위에 선택지를 띄운다 (#62).
 func _show_choices() -> void:
 	is_choosing = true
@@ -335,12 +333,14 @@ func _show_choices() -> void:
 	# 조건이 안 맞는 선택지는 숨긴다. 단, [#show_locked] 태그가 있으면 잠근 채로 보여 준다 (#55)
 	var responses: Array = current_line.responses.filter(func(r): return r.is_allowed or r.tags.has("show_locked"))
 
+	while choice_buttons.size() < responses.size():
+		_add_choice_button()
+
 	for i in choice_buttons.size():
 		var button: Button = choice_buttons[i]
 		button.visible = i < responses.size()
 		# 버튼은 재사용되므로 잠김 상태를 매번 정한다 (보이지 않는 버튼은 풀어 둔다)
-		if button.has_method("set_locked"):
-			button.set_locked(button.visible and not responses[i].is_allowed)
+		button.set_locked(button.visible and not responses[i].is_allowed)
 		if button.visible:
 			button.text = responses[i].text
 	offered_responses = responses
@@ -350,6 +350,17 @@ func _show_choices() -> void:
 	if choice_audio_fade > 0.0:
 		SoundManager.set_bgm_volume(0.0, choice_audio_fade)
 		SoundManager.fade_out_sfx(choice_audio_fade)
+
+
+## 선택지 버튼 하나를 만들어 붙인다. 모양은 action_menu.gd 의 버튼과 같다 (choice_button.gd, 높이 110).
+func _add_choice_button() -> void:
+	var button := Button.new()
+	button.set_script(ChoiceButtonScript)
+	button.name = "ChoiceButton%d" % (choice_buttons.size() + 1)
+	button.custom_minimum_size = Vector2(0, CHOICE_BUTTON_HEIGHT)
+	button.pressed.connect(_on_choice_pressed.bind(choice_buttons.size()))
+	choice_container.add_child(button)
+	choice_buttons.append(button)
 
 
 func _on_choice_pressed(index: int) -> void:
