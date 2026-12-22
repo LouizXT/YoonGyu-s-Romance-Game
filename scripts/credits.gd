@@ -14,6 +14,7 @@ extends Control
 var _leaving: bool = false
 
 func _ready() -> void:
+	SaveManager.clear_checkpoint() # 제작진 화면에서는 일시정지 메뉴를 열지 않는다 (#79)
 	var viewport_size := get_viewport_rect().size
 
 	# 라벨을 화면 폭에 맞춰 가운데 정렬되도록 배치

@@ -15,6 +15,7 @@ extends SceneTree
 ## 호감도 기대값은 대본(.dialogue)의 임시 수치를 따른다. 대본 수치를 바꾸면 여기도 바꾼다.
 ## 씬 스크립트는 GameState autoload 를 쓰므로 preload 하지 않고 씬 경로만 적는다.
 
+const SaveSandbox = preload("res://tests/save_sandbox.gd")
 const TITLE_SCENE_PATH: String = "res://scenes/title.tscn"
 const SCENE1_PATH: String = "res://scenes/scene1.tscn"
 const SCENE11_PATH: String = "res://scenes/scene11.tscn"
@@ -64,6 +65,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 씬을 열면 자동 저장이 되므로, 플레이어의 실제 저장(user://saves) 대신 테스트 전용 폴더를 쓴다 (#79)
+	SaveSandbox.use(self, "full_loop")
 	_game_state = root.get_node("GameState")
 	Engine.time_scale = TIME_SCALE
 	await _test_title_start()
@@ -313,6 +316,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	await SaveSandbox.cleanup(self)
 	Engine.time_scale = 1.0
 	print("")
 	if _failures == 0:

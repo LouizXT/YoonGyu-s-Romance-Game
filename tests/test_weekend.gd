@@ -12,6 +12,7 @@ extends SceneTree
 ## 자동 입력: 대사 넘기기와 포커스가 있는 버튼은 Enter(ui_accept), 나머지 버튼은 마우스 클릭.
 ## 호감도 기대값은 dialogue/weekend/*.dialogue 의 임시 수치를 따른다. 대본 수치를 바꾸면 여기도 바꾼다.
 
+const SaveSandbox = preload("res://tests/save_sandbox.gd")
 const GameStateScript = preload("res://scripts/GameState.gd")
 const WEEKEND_SCENE_PATH: String = "res://scenes/weekend.tscn"
 const PHONE_DM_SCENE_PATH: String = "res://scenes/phone_dm.tscn"
@@ -35,6 +36,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 씬을 열면 자동 저장이 되므로, 플레이어의 실제 저장(user://saves) 대신 테스트 전용 폴더를 쓴다 (#79)
+	SaveSandbox.use(self, "weekend")
 	Engine.time_scale = TIME_SCALE
 	_test_appointment_rule()
 	_test_appointment_state()
@@ -351,6 +354,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	await SaveSandbox.cleanup(self)
 	Engine.time_scale = 1.0
 	print("")
 	if _failures == 0:

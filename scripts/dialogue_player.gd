@@ -125,6 +125,11 @@ func _ready() -> void:
 			black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		return
 
+	# 세이브·로드 (#79): 씬이 시작되는 이 시점을 체크포인트로 남기고 자동 저장한다.
+	# 시작 제목은 한 번 쓰면 비워지므로 여기서 미리 꺼내 저장하고, 아래에서 그대로 쓴다.
+	var initial_title := SoundManager.take_start_title(start_title)
+	_mark_story_checkpoint(initial_title)
+
 	if black_screen:
 		black_screen.visible = true
 		black_screen.color = Color(0, 0, 0, 1)
@@ -134,13 +139,29 @@ func _ready() -> void:
 		black_screen.visible = false
 		black_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	else:
-		await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(1.5, false).timeout
 
 	if start_sfx:
 		SoundManager.play_sfx(start_sfx)
-		await get_tree().create_timer(start_sfx.get_length()).timeout
+		await get_tree().create_timer(start_sfx.get_length(), false).timeout
 
-	_start(SoundManager.take_start_title(start_title))
+	_start(initial_title)
+
+
+## 본편 씬의 체크포인트 (#79). 자식 노드의 _ready 가 루트보다 먼저 실행되므로 이 시점에
+## current_scene 은 이 씬이 아닐 수 있다. 이 씬을 담은 파일의 루트(owner)에서 경로를 얻는다.
+func _mark_story_checkpoint(initial_title: String) -> void:
+	var scene_path := ""
+	if owner and owner.scene_file_path != "":
+		scene_path = owner.scene_file_path
+	elif get_tree().current_scene and get_tree().current_scene.scene_file_path != "":
+		scene_path = get_tree().current_scene.scene_file_path
+	if scene_path == "":
+		return
+	var label := scene_path.get_file().get_basename()
+	if label.begins_with("scene"):
+		label = "본편 " + label.trim_prefix("scene")
+	SaveManager.mark_checkpoint(scene_path, label, {}, initial_title, true)
 
 
 ## embedded 모드에서 resource 대본의 title 제목부터 재생한다 (#53).

@@ -10,6 +10,7 @@ extends SceneTree
 ## 시간대 순서, 메뉴가 나오는 시간대, 시간대마다 바뀐 은별 호감도, 최종 호감도, 도착 씬을 확인한다.
 ## 호감도 기대값은 dialogue/weekday/*.dialogue 의 임시 수치를 따른다. 대본 수치를 바꾸면 여기도 바꾼다.
 
+const SaveSandbox = preload("res://tests/save_sandbox.gd")
 const LOOP_SCENE_PATH: String = "res://scenes/weekday_loop.tscn"
 ## 주말 단계 씬 (weekday_loop.gd 의 WEEKEND_SCENE_PATH, #54).
 ## 루프 스크립트를 preload 하면 autoload(GameState)가 등록되기 전에 컴파일돼 실패하므로 경로를 따로 적는다.
@@ -61,6 +62,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 씬을 열면 자동 저장이 되므로, 플레이어의 실제 저장(user://saves) 대신 테스트 전용 폴더를 쓴다 (#79)
+	SaveSandbox.use(self, "weekday_loop")
 	var game_state: Node = root.get_node("GameState")
 	# 타이틀의 게임 시작과 같은 새 게임 상태: 은별 시작 호감도 30 (#55)
 	game_state.start_new_game()
@@ -228,6 +231,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	await SaveSandbox.cleanup(self)
 	Engine.time_scale = 1.0
 	print("")
 	if _failures == 0:

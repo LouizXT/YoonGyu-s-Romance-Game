@@ -8,8 +8,11 @@ extends ParallaxBackground
 @onready var title_label: Label = $ParallaxLayer/Label
 @onready var start_button: Button = $ParallaxLayer/Button
 @onready var credits_button: Button = $ParallaxLayer/Button2
+@onready var continue_button: Button = $ParallaxLayer/ContinueButton
 
 func _ready() -> void:
+    # 타이틀에서는 일시정지 메뉴를 열지 않는다 (#79)
+    SaveManager.clear_checkpoint()
     # 이미 다른 씬에서 재생 중인 BGM이 있으면 유지
     if scene_music and not SoundManager.bgm_player.playing:
         SoundManager.play_music(scene_music)
@@ -19,9 +22,21 @@ func _ready() -> void:
     tween.tween_property(title_label, "modulate:a", 1.0, ui_fade_in_duration)
     tween.parallel().tween_property(start_button, "modulate:a", 1.0, ui_fade_in_duration)
     tween.parallel().tween_property(credits_button, "modulate:a", 1.0, ui_fade_in_duration)
+    tween.parallel().tween_property(continue_button, "modulate:a", 1.0, ui_fade_in_duration)
+
+    # 이어하기: 저장이 하나라도 있어야 켜진다. 저장 칸 화면에서 불러올 칸을 고른다 (#79)
+    continue_button.disabled = not SaveManager.has_any_save()
+    continue_button.pressed.connect(_on_continue_button_pressed)
 
     # 제작진 버튼 → 스탭롤 씬으로 전환
     credits_button.pressed.connect(_on_credits_button_pressed)
+
+func _on_continue_button_pressed() -> void:
+    await PauseMenu.open_slots_from_title()
+    # 불러오지 않고 돌아왔으면 저장 상태가 바뀌었을 수 있으니 다시 본다
+    if is_instance_valid(continue_button) and continue_button.is_inside_tree():
+        continue_button.disabled = not SaveManager.has_any_save()
+        continue_button.grab_focus()
 
 func _on_credits_button_pressed() -> void:
     # 중복 클릭 방지 후 스탭롤 씬으로 이동
@@ -39,3 +54,5 @@ func _set_ui_alpha(alpha: float) -> void:
         start_button.modulate.a = alpha
     if credits_button:
         credits_button.modulate.a = alpha
+    if continue_button:
+        continue_button.modulate.a = alpha

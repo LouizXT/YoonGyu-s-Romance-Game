@@ -107,12 +107,14 @@ func _run_week() -> void:
 		if GameState.get_weekday() == LAST_WEEKDAY and GameState.is_last_time_slot():
 			break
 		GameState.advance_time_slot()
-		await get_tree().create_timer(slot_pause).timeout
+		await get_tree().create_timer(slot_pause, false).timeout
 	_finish_week()
 
 
 ## 지금 시간대 하나를 진행한다.
 func _run_slot() -> void:
+	# 세이브·로드 (#79): 메뉴나 장면을 띄우기 전 시점을 체크포인트로 남긴다. 자동 저장은 하루의 첫 시간대만.
+	SaveManager.mark_checkpoint(scene_file_path, "%s요일 %s" % [GameState.get_weekday_name(), GameState.get_time_slot_name()], {}, "", GameState.time_slot == 0)
 	var entry := get_slot_entry(GameState.get_weekday_id(), GameState.get_time_slot_id())
 	if entry.has("event"):
 		slot_started.emit(GameState.day, GameState.time_slot, "event")

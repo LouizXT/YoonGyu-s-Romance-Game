@@ -4,7 +4,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 
 지금은 **은별 한 명, 한 주짜리 첫 플레이 가능 빌드**입니다. 인트로 영상 → 프롤로그(종료 영상 포함) → 타이틀 화면 → 본편 대사 씬 1~11 → 평일 루프(월~금) → 주말(금요일 밤 DM, 주말 4칸) → 엔딩(해피/노멀/배드) → 타이틀로 이어집니다. 본편은 대사 씬을 차례로 재생하고, 몇몇 씬에서 선택지에 따라 다른 씬으로 갈라집니다. 평일·주말·엔딩에서는 호감도와 사건 플래그가 쌓여 엔딩이 갈립니다. 제작진(스탭롤)은 타이틀의 버튼으로 볼 수 있습니다.
 
-평일 루프·주말·엔딩의 대사와 수치는 아직 **자리표시(임시값)** 이고, 실제 대사는 작가진이 채웁니다. 세이브·로드는 아직 없습니다([#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79)). 앞으로의 계획은 [로드맵](#개발-진행-상황--로드맵)을 보세요.
+평일 루프·주말·엔딩의 대사와 수치는 아직 **자리표시(임시값)** 이고, 실제 대사는 작가진이 채웁니다. 자동 저장 1칸과 직접 저장 3칸, 게임 중 일시정지 메뉴(ESC), 타이틀의 "이어하기"가 있습니다([`docs/SAVE.md`](docs/SAVE.md)). 앞으로의 계획은 [로드맵](#개발-진행-상황--로드맵)을 보세요.
 
 ## 개발 환경 / 요구 사항
 
@@ -13,7 +13,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 | 엔진 | **Godot 4.6** (`project.godot`의 `config/features`), 렌더러 Forward Plus |
 | 스크립트 | GDScript (C# 스크립트 없음) |
 | 애드온 | [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) **3.10.5** (Nathan Hoad, MIT) — `addons/dialogue_manager/`에 포함되어 있고 `project.godot`에서 플러그인이 켜져 있음 |
-| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속) |
+| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속), `SaveManager` (`scripts/SaveManager.gd`, 세이브·로드), `PauseMenu` (`scenes/pause_menu.tscn`, 일시정지 메뉴·저장 칸 화면·확인 창) |
 | 화면 | 1920×1080, stretch mode `canvas_items` (창 크기에 맞춰 비율 유지) |
 | Git LFS | 사용하지 않음. `.gitattributes`는 줄바꿈(LF) 정규화만 함 |
 
@@ -28,7 +28,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 2. Godot 4.6 프로젝트 매니저에서 **가져오기(Import)** → 클론한 폴더의 `project.godot`을 선택합니다. 처음 열 때 에셋 임포트에 시간이 조금 걸립니다.
 3. **F5(메인 씬 실행)** 를 누르면 메인 씬 `scenes/intro.tscn`부터 시작합니다. 특정 씬만 확인하려면 그 씬을 열고 **F6(현재 씬 실행)** 을 누릅니다.
 
-조작: 클릭 또는 `ui_accept`(Enter/Space)로 대사를 넘기고, 타이핑 중에 누르면 대사 전체가 바로 표시됩니다.
+조작: 클릭 또는 `ui_accept`(Enter/Space)로 대사를 넘기고, 타이핑 중에 누르면 대사 전체가 바로 표시됩니다. **ESC**로 일시정지 메뉴(계속하기·저장하기·불러오기·타이틀로)를 열고, 타이틀의 "이어하기"에서 저장 칸을 골라 불러옵니다. 불러오면 저장할 때의 시간대(본편은 씬)의 처음부터 이어집니다.
 
 **내보내기:** `export_presets.cfg`에 `Windows Desktop` 프리셋(x86_64, PCK 내장)이 있습니다. 에디터의 **프로젝트 → 내보내기**에서 이 프리셋으로 내보내면 `단짠단짠 윤규의 학교생활.exe`가 만들어집니다. Godot 4.6 내보내기 템플릿이 설치되어 있어야 합니다.
 
@@ -55,10 +55,10 @@ intro.tscn (videos/intro.ogv)
 | 경로 | 설명 |
 | --- | --- |
 | `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn` |
-| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`, 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
+| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`·`SaveManager.gd`, 일시정지 메뉴·저장 칸 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`confirm_dialog.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
 | `dialogue/` | Dialogue Manager 대본(`.dialogue`). 본편 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`). 하위 폴더: `weekday/`(평일 이벤트·행동), `weekend/`(DM·데이트·주말 활동), `ending/`(결정적 순간·엔딩 3종) |
 | `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
-| `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
+| `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `SAVE.md`(세이브·로드), `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
 | `tests/` | 헤드리스 테스트 스크립트. [테스트](#테스트) 참고 |
 | `ui/` | 대화창 테마와 그라디언트(`dialogue_theme.tres`, `dialogue_box_gradient.tres`) |
 | `videos/` | Ogg Theora 영상(`.ogv`). `intro.ogv`(인트로), `prologue_school.ogv`(프롤로그 종료 영상) |
@@ -127,9 +127,10 @@ godot --headless --path . --script tests/test_weekday_loop.gd   # 평일 월~금
 godot --headless --path . --script tests/test_weekend.gd        # 주말 단계
 godot --headless --path . --script tests/test_ending.gd         # 엔딩 판정
 godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 평일 → 주말 → 엔딩 → 타이틀
+godot --headless --path . --script tests/test_save.gd           # 세이브·로드, 일시정지 메뉴
 ```
 
-하나라도 실패하면 종료 코드 1로 끝납니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.
+하나라도 실패하면 종료 코드 1로 끝납니다. 씬을 여는 테스트는 저장 폴더를 `user://test_saves_*`로 바꿔 쓰고 끝나면 지우므로, 플레이어의 실제 저장(`user://saves`)은 건드리지 않습니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.
 
 ## 개발 진행 상황 / 로드맵
 
@@ -142,8 +143,9 @@ godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 
 - [#53](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/53) 평일 루프 최소판
 - [#54](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/54) 주말 최소판 — 금요일 DM 약속, 주말 4칸, 은별 일반 데이트
 - [#55](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/55) 엔딩 판정 최소판 — 해피/노멀/배드
+- [#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79) 세이브·로드 — 자동 저장, 저장 칸 3개, 일시정지 메뉴와 이어하기
 
-다음은 #56의 5단계(세이브·로드, 휴대폰 UI·학생증)입니다. 세이브·로드는 [#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79)에서 다룹니다. 그 뒤 은우·윤서, 동아리, 교내 장소 탐색, 행사·시험 같은 확장이 이어집니다.
+다음은 #56의 5단계 가운데 휴대폰 UI·학생증입니다. 그 뒤 은우·윤서, 동아리, 교내 장소 탐색, 행사·시험 같은 확장이 이어집니다.
 
 관련 논의: 게임 시스템 설계 문서 [#20](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/20)(PR [#21](https://github.com/LouizXT/YoonGyu-s-Romance-Game/pull/21)), 대사 저장 방식 결정 [#22](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/22). 전체 목록은 [Issues](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues)에서 볼 수 있습니다.
 
