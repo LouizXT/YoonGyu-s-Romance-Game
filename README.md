@@ -13,7 +13,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 | 엔진 | **Godot 4.6** (`project.godot`의 `config/features`), 렌더러 Forward Plus |
 | 스크립트 | GDScript (C# 스크립트 없음) |
 | 애드온 | [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) **3.10.5** (Nathan Hoad, MIT) — `addons/dialogue_manager/`에 포함되어 있고 `project.godot`에서 플러그인이 켜져 있음 |
-| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속), `SaveManager` (`scripts/SaveManager.gd`, 세이브·로드), `PauseMenu` (`scenes/pause_menu.tscn`, 일시정지 메뉴·저장 칸 화면·확인 창) |
+| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환. 배경음악은 `BGM` 버스, 효과음은 `SFX` 버스로 나가며 버스는 `default_bus_layout.tres`, #87), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속), `SaveManager` (`scripts/SaveManager.gd`, 세이브·로드), `PauseMenu` (`scenes/pause_menu.tscn`, 일시정지 메뉴·저장 칸 화면·확인 창) |
 | 화면 | 1920×1080, stretch mode `canvas_items` (창 크기에 맞춰 비율 유지) |
 | Git LFS | 사용하지 않음. `.gitattributes`는 줄바꿈(LF) 정규화만 함 |
 
@@ -130,7 +130,7 @@ godot --headless --path . --script tests/test_ending.gd         # 엔딩 판정
 godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 평일 → 주말 → 엔딩 → 타이틀
 godot --headless --path . --script tests/test_save.gd           # 세이브·로드, 일시정지 메뉴
 godot --headless --path . --script tests/test_dialogue_player.gd # 공용 대화창 씬, 선택지 4개
-godot --headless --path . --script tests/test_scene_music.gd    # 본편 씬 배경음악·볼륨 복원
+godot --headless --path . --script tests/test_scene_music.gd    # 본편 씬 배경음악·볼륨 복원·오디오 버스
 ```
 
 하나라도 실패하면 종료 코드 1로 끝납니다. 씬을 여는 테스트는 저장 폴더를 `user://test_saves_*`로 바꿔 쓰고 끝나면 지우므로, 플레이어의 실제 저장(`user://saves`)은 건드리지 않습니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.

@@ -44,6 +44,7 @@ var result: String = ""
 
 
 func _ready() -> void:
+	super()
 	card_panel.visible = false
 	rules = load_rules(RULES_PATH)
 	# 세이브·로드 (#79): 결정적 순간 전을 체크포인트로 남기고 자동 저장한다

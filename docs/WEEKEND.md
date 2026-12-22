@@ -10,6 +10,7 @@
 | `scenes/phone_dm.tscn`, `scripts/phone_dm.gd` | 휴대폰 DM 창 (재사용 부품, 어느 씬 위에나 올려 씀) |
 | `scripts/action_menu.gd` | 행동 메뉴. 평일 루프와 함께 쓴다 |
 | `scripts/stage.gd` | 평일·주말·엔딩이 함께 쓰는 공통 동작 (JSON 읽기, 장면 재생, 페이드 인·아웃·씬 전환, #85) |
+| `scenes/weekend.tscn` 의 루트 `scene_music` | 주말 배경음악 (#87). 임시로 `씬1 BGM.mp3`. 곡을 바꾸려면 이 값을 바꾼다 |
 | `data/weekend_schedule.json` | DM 대본, 약속 상대별 데이트 장면, 주말 칸 활동 목록 |
 | `dialogue/weekend/dm_eunbyeol.dialogue` | 금요일 밤 은별 DM (자리표시 대사) |
 | `dialogue/weekend/date_eunbyeol.dialogue` | 은별 일반 데이트 (자리표시 대사) |
