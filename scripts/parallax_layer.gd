@@ -8,6 +8,7 @@ extends ParallaxLayer
 @onready var audio_player = $AudioStreamPlayer
 
 func _ready():
+	SaveManager.clear_checkpoint() # 인트로에서는 일시정지 메뉴를 열지 않는다 (#79)
 	# 1. 영상 종료 시그널 연결
 	video_player.finished.connect(_on_intro_finished)
 

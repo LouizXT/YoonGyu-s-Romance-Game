@@ -65,3 +65,15 @@ theme_override_fonts/font = ExtResource("3_3xoar")
 theme_override_font_sizes/font_size = 50
 text = "제작진"
 flat = true
+
+[node name="ContinueButton" type="Button" parent="ParallaxLayer" unique_id=1795203417]
+offset_left = 824.0
+offset_top = 606.0
+offset_right = 1104.0
+offset_bottom = 682.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_disabled_color = Color(0, 0, 0, 0.3)
+theme_override_fonts/font = ExtResource("3_3xoar")
+theme_override_font_sizes/font_size = 50
+text = "이어하기"
+flat = true

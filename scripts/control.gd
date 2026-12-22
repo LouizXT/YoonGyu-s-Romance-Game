@@ -28,6 +28,7 @@ var type_tween: Tween # 진행 중인 타이핑 트윈 (스킵 시 즉시 끝내
 var is_final_sequence_running: bool = false
 
 func _ready():
+	SaveManager.clear_checkpoint() # 이 화면에서는 일시정지 메뉴를 열지 않는다 (#79)
 	# 1. 초기 상태: 대화창 요소들 투명하게
 	dialogue_box.modulate.a = 0.0
 	text_label.modulate.a = 0.0
