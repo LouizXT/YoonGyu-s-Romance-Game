@@ -54,7 +54,7 @@ intro.tscn (videos/intro.ogv)
 
 | 경로 | 설명 |
 | --- | --- |
-| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn` |
+| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn`, 대화창 `dialogue_player.tscn`(대사 재생기와 대화창 노드 묶음. 위 씬들이 인스턴스로 넣어 쓴다) |
 | `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`·`SaveManager.gd`, 일시정지 메뉴·저장 칸 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`confirm_dialog.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
 | `dialogue/` | Dialogue Manager 대본(`.dialogue`). 본편 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`). 하위 폴더: `weekday/`(평일 이벤트·행동), `weekend/`(DM·데이트·주말 활동), `ending/`(결정적 순간·엔딩 3종) |
 | `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
@@ -89,7 +89,7 @@ intro.tscn (videos/intro.ogv)
 - `~ 제목`: 대본 안의 구간. 씬은 기본으로 `start`부터 재생합니다.
 - `화자: 대사`: 한 줄이 대사 하나입니다.
 - `=> 제목`: 그 구간으로 이동합니다.
-- `- 선택지 문구`: 선택지. 씬의 `ChoiceContainer` 버튼에 순서대로 채워집니다.
+- `- 선택지 문구`: 선택지. 씬의 선택지 수만큼 버튼이 생겨 순서대로 채워집니다(화면에는 4개까지 맞습니다).
 
 `dialogue_player.gd`가 지원하는 연출 태그 (그 대사를 보여 주기 직전에 적용):
 
@@ -101,7 +101,7 @@ intro.tscn (videos/intro.ogv)
 | `[#goto=res://scenes/씬.tscn]` | (선택지에 붙임) 고르면 그 씬으로 이동 |
 | `[#show_locked]` | (선택지에 붙임) 조건 `[if ...]`이 맞지 않아도 숨기지 않고 회색으로 잠가 보여 줌. 조건보다 **앞에** 씀 |
 
-대본이 끝나면 씬의 `next_scene_path`로 넘어갑니다. 연출 시간, 시작 효과음, 다음 씬 등 씬마다 다른 값은 씬 파일에서 `dialogue_player.gd`가 붙은 노드의 인스펙터(`@export` 값)로 설정합니다. 문법 전체는 [Dialogue Manager 문서](https://github.com/nathanhoad/godot_dialogue_manager/tree/main/docs)를 참고하세요.
+대본이 끝나면 씬의 `next_scene_path`로 넘어갑니다. 연출 시간, 시작 효과음, 다음 씬 등 씬마다 다른 값은 씬 파일에서 `dialogue_player.tscn` 인스턴스 노드의 인스펙터(`@export` 값)로 설정합니다. 대화창 모양(대화창 이미지, 이름표, 선택지 위치 등)은 `scenes/dialogue_player.tscn` 한 곳에서 고치면 모든 씬에 적용됩니다. 문법 전체는 [Dialogue Manager 문서](https://github.com/nathanhoad/godot_dialogue_manager/tree/main/docs)를 참고하세요.
 
 ### 호감도·플래그
 
@@ -129,6 +129,7 @@ godot --headless --path . --script tests/test_weekend.gd        # 주말 단계
 godot --headless --path . --script tests/test_ending.gd         # 엔딩 판정
 godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 평일 → 주말 → 엔딩 → 타이틀
 godot --headless --path . --script tests/test_save.gd           # 세이브·로드, 일시정지 메뉴
+godot --headless --path . --script tests/test_dialogue_player.gd # 공용 대화창 씬, 선택지 4개
 ```
 
 하나라도 실패하면 종료 코드 1로 끝납니다. 씬을 여는 테스트는 저장 폴더를 `user://test_saves_*`로 바꿔 쓰고 끝나면 지우므로, 플레이어의 실제 저장(`user://saves`)은 건드리지 않습니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.

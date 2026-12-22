@@ -196,6 +196,7 @@ const LOCK_TEST_SCRIPT: String = """
 func _test_locked_choices() -> void:
 	print("[선택지 잠금: dialogue_player.gd, choice_button.gd]")
 	# 엔딩 씬에서 대사 재생기(DialoguePlayer)만 떼어 쓴다. 엔딩 진행은 시작하지 않는다
+	# 재생기가 대화창 테마(ui/dialogue_theme.tres)를 자기 노드에 가지므로(#84) 보통 버튼 글씨 알파는 그 테마의 0.88 이다
 	var packed: PackedScene = load(ENDING_SCENE_PATH)
 	var holder: Node = packed.instantiate()
 	var player: Control = holder.get_node("DialoguePlayer")
@@ -213,7 +214,7 @@ func _test_locked_choices() -> void:
 	var locked_button: Button = player.choice_buttons[0]
 	_check(locked_button.text == "잠긴 선택지" and locked_button.locked and locked_button.disabled, "첫 버튼: 잠김 + disabled")
 	_check(not player.choice_buttons[1].locked and not player.choice_buttons[1].disabled and player.choice_buttons[1].text == "항상 있는 선택지", "둘째 버튼: 항상 있는 선택지, 잠기지 않음")
-	_check(locked_button.get_theme_color("font_color").a < 0.5 and player.choice_buttons[1].get_theme_color("font_color").a >= 0.9, "잠긴 버튼 글씨는 회색(흐림), 보통 버튼은 그대로")
+	_check(locked_button.get_theme_color("font_color").a < 0.5 and player.choice_buttons[1].get_theme_color("font_color").a >= 0.8, "잠긴 버튼 글씨는 회색(흐림), 보통 버튼은 그대로")
 	_click(locked_button.get_global_rect().get_center())
 	for i in 10:
 		await process_frame
@@ -230,7 +231,7 @@ func _test_locked_choices() -> void:
 	await _wait_for_choices(player)
 	var all_free: bool = player.choice_buttons.all(func(b): return b.visible and not b.locked and not b.disabled)
 	_check(all_free, "다음 선택지에서는 버튼 3개가 모두 잠기지 않음 (잠김 초기화)")
-	_check(player.choice_buttons[0].get_theme_color("font_color").a >= 0.9, "글씨 색도 되돌아옴")
+	_check(player.choice_buttons[0].get_theme_color("font_color").a >= 0.8, "글씨 색도 되돌아옴")
 	_click(player.choice_buttons[2].get_global_rect().get_center())
 	await _wait_for_end(player)
 
