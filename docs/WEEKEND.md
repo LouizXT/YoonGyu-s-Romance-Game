@@ -9,6 +9,7 @@
 | `scenes/weekend.tscn`, `scripts/weekend.gd` | 금요일 밤 DM → 주말 4칸 → 일요일 밤 정리 → 다음 단계로 넘김 |
 | `scenes/phone_dm.tscn`, `scripts/phone_dm.gd` | 휴대폰 DM 창 (재사용 부품, 어느 씬 위에나 올려 씀) |
 | `scripts/action_menu.gd` | 행동 메뉴. 평일 루프와 함께 쓴다 |
+| `scripts/stage.gd` | 평일·주말·엔딩이 함께 쓰는 공통 동작 (JSON 읽기, 장면 재생, 페이드 인·아웃·씬 전환, #85) |
 | `data/weekend_schedule.json` | DM 대본, 약속 상대별 데이트 장면, 주말 칸 활동 목록 |
 | `dialogue/weekend/dm_eunbyeol.dialogue` | 금요일 밤 은별 DM (자리표시 대사) |
 | `dialogue/weekend/date_eunbyeol.dialogue` | 은별 일반 데이트 (자리표시 대사) |

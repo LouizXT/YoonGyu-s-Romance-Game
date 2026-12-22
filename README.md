@@ -55,7 +55,7 @@ intro.tscn (videos/intro.ogv)
 | 경로 | 설명 |
 | --- | --- |
 | `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn`, 대화창 `dialogue_player.tscn`(대사 재생기와 대화창 노드 묶음. 위 씬들이 인스턴스로 넣어 쓴다) |
-| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`·`SaveManager.gd`, 일시정지 메뉴·저장 칸 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`confirm_dialog.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
+| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`·`SaveManager.gd`, 일시정지 메뉴·저장 칸 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`confirm_dialog.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 이 셋의 공통 동작(`stage.gd`: JSON 읽기·장면 재생·페이드), 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
 | `dialogue/` | Dialogue Manager 대본(`.dialogue`). 본편 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`). 하위 폴더: `weekday/`(평일 이벤트·행동), `weekend/`(DM·데이트·주말 활동), `ending/`(결정적 순간·엔딩 3종) |
 | `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
 | `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `SAVE.md`(세이브·로드), `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
