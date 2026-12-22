@@ -2,7 +2,9 @@
 
 Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 고등학생이 된 주인공이 어릴 적 단짝이었던 은별이와 다시 가까워지려는 학교생활을 대사와 선택지로 따라갑니다.
 
-지금 구현된 부분은 인트로 영상 → 프롤로그(종료 영상 포함) → 타이틀 화면 → 본편 대사 씬 1~11 → 제작진(스탭롤)입니다. 본편은 대사 씬을 차례로 재생하고, 몇몇 씬에서 선택지에 따라 다른 씬으로 갈라집니다. 호감도·플래그·주말·엔딩 같은 게임 시스템은 아직 없고 [로드맵](#개발-진행-상황--로드맵)에 따라 만들고 있습니다.
+지금은 **은별 한 명, 한 주짜리 첫 플레이 가능 빌드**입니다. 인트로 영상 → 프롤로그(종료 영상 포함) → 타이틀 화면 → 본편 대사 씬 1~11 → 평일 루프(월~금) → 주말(금요일 밤 DM, 주말 4칸) → 엔딩(해피/노멀/배드) → 타이틀로 이어집니다. 본편은 대사 씬을 차례로 재생하고, 몇몇 씬에서 선택지에 따라 다른 씬으로 갈라집니다. 평일·주말·엔딩에서는 호감도와 사건 플래그가 쌓여 엔딩이 갈립니다. 제작진(스탭롤)은 타이틀의 버튼으로 볼 수 있습니다.
+
+평일 루프·주말·엔딩의 대사와 수치는 아직 **자리표시(임시값)** 이고, 실제 대사는 작가진이 채웁니다. 세이브·로드는 아직 없습니다([#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79)). 앞으로의 계획은 [로드맵](#개발-진행-상황--로드맵)을 보세요.
 
 ## 개발 환경 / 요구 사항
 
@@ -11,7 +13,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 | 엔진 | **Godot 4.6** (`project.godot`의 `config/features`), 렌더러 Forward Plus |
 | 스크립트 | GDScript (C# 스크립트 없음) |
 | 애드온 | [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) **3.10.5** (Nathan Hoad, MIT) — `addons/dialogue_manager/`에 포함되어 있고 `project.godot`에서 플러그인이 켜져 있음 |
-| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환), `DialogueManager` (애드온) |
+| Autoload | `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속) |
 | 화면 | 1920×1080, stretch mode `canvas_items` (창 크기에 맞춰 비율 유지) |
 | Git LFS | 사용하지 않음. `.gitattributes`는 줄바꿈(LF) 정규화만 함 |
 
@@ -40,17 +42,25 @@ intro.tscn (videos/intro.ogv)
                 ─ 선택 → scene4-1 / scene4-2 → scene5 → scene6 → scene7 → scene8
                 ─ 선택 → scene8-1 / scene8-2 → scene9
                 ─ 선택 → scene9-1 → scene10   /   scene9-2 → title.tscn
-                scene10 ─ 선택 → scene10-1 → scene11 → 제작진.tscn
+                scene10 ─ 선택 → scene10-1 → scene11
                                  scene10-2 → scene10의 선택지로 돌아감
+                scene11 → weekday_loop.tscn (월~금) → weekend.tscn (금요일 밤 DM·주말 4칸)
+                        → ending.tscn (해피/노멀/배드) → title.tscn
 ```
+
+제작진은 타이틀의 "제작진" 버튼으로만 갑니다(엔딩 뒤에는 타이틀로 돌아갑니다). 평일 루프·주말·엔딩은 하나의 씬 안에서 대본을 골라 재생하는 방식이라 씬 파일은 각각 하나뿐입니다. 자세한 구조는 [`docs/WEEKDAY_LOOP.md`](docs/WEEKDAY_LOOP.md), [`docs/WEEKEND.md`](docs/WEEKEND.md), [`docs/ENDING.md`](docs/ENDING.md)를 보세요.
 
 ## 폴더 구조
 
 | 경로 | 설명 |
 | --- | --- |
-| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함) |
-| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`, 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
-| `dialogue/` | Dialogue Manager 대본(`.dialogue`). 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`) |
+| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn` |
+| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `SoundManager.gd`·`GameState.gd`, 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 씬별 BGM 스크립트(`scene_1.gd` 등) |
+| `dialogue/` | Dialogue Manager 대본(`.dialogue`). 본편 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`). 하위 폴더: `weekday/`(평일 이벤트·행동), `weekend/`(DM·데이트·주말 활동), `ending/`(결정적 순간·엔딩 3종) |
+| `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
+| `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
+| `tests/` | 헤드리스 테스트 스크립트. [테스트](#테스트) 참고 |
+| `ui/` | 대화창 테마와 그라디언트(`dialogue_theme.tres`, `dialogue_box_gradient.tres`) |
 | `videos/` | Ogg Theora 영상(`.ogv`). `intro.ogv`(인트로), `prologue_school.ogv`(프롤로그 종료 영상) |
 | `미연시 게임 자료/` | 에셋. `배경/`(배경 이미지), `배경음악, 효과음/`(BGM·효과음 mp3), `Font/`(Paperlogy 폰트), 대화창 UI 이미지·대사 폰트 등 |
 | `addons/dialogue_manager/` | Dialogue Manager 애드온 |
@@ -89,17 +99,51 @@ intro.tscn (videos/intro.ogv)
 | `[#box_fade=초]` | 대화창을 내리고 그 시간만큼 쉬었다가 다시 올림 (장면 전환) |
 | `[#blackout]` | 대화창을 내리고 화면을 검게 덮음 (회상) |
 | `[#goto=res://scenes/씬.tscn]` | (선택지에 붙임) 고르면 그 씬으로 이동 |
+| `[#show_locked]` | (선택지에 붙임) 조건 `[if ...]`이 맞지 않아도 숨기지 않고 회색으로 잠가 보여 줌. 조건보다 **앞에** 씀 |
 
 대본이 끝나면 씬의 `next_scene_path`로 넘어갑니다. 연출 시간, 시작 효과음, 다음 씬 등 씬마다 다른 값은 씬 파일에서 `dialogue_player.gd`가 붙은 노드의 인스펙터(`@export` 값)로 설정합니다. 문법 전체는 [Dialogue Manager 문서](https://github.com/nathanhoad/godot_dialogue_manager/tree/main/docs)를 참고하세요.
 
+### 호감도·플래그
+
+대본에서 `GameState` autoload를 직접 부를 수 있습니다. 평일·주말·엔딩 대본이 이 방식으로 호감도와 단서를 다룹니다.
+
+```
+do GameState.add_affection("eunbyeol", 3)
+do GameState.set_flag("clue_eunbyeol_volunteer", true)
+if not GameState.has_flag("clue_eunbyeol_volunteer")
+- 봉사 얘기, 들었어 [#show_locked] [if GameState.has_flag("clue_eunbyeol_volunteer")]
+```
+
+호감도 수치와 대사는 모두 임시값입니다. 평일은 [`docs/WEEKDAY_LOOP.md`](docs/WEEKDAY_LOOP.md), 주말은 [`docs/WEEKEND.md`](docs/WEEKEND.md), 엔딩 판정은 [`docs/ENDING.md`](docs/ENDING.md)에 정리되어 있습니다.
+
+## 테스트
+
+`tests/`의 테스트는 헤드리스로 실행합니다. 새로 클론했다면 먼저 한 번 임포트를 해 둡니다.
+
+```bash
+godot --headless --path . --import
+godot --headless --path . --script tests/test_game_state.gd     # GameState 단위 테스트
+godot --headless --path . --script tests/test_weekday_loop.gd   # 평일 월~금 자동 진행
+godot --headless --path . --script tests/test_weekend.gd        # 주말 단계
+godot --headless --path . --script tests/test_ending.gd         # 엔딩 판정
+godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 평일 → 주말 → 엔딩 → 타이틀
+```
+
+하나라도 실패하면 종료 코드 1로 끝납니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.
+
 ## 개발 진행 상황 / 로드맵
 
-제작 계획은 [#56](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/56)(한 주짜리 플레이 가능판을 먼저 만드는 순서)에 정리되어 있습니다. 대사 데이터 분리([#51](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/51))는 끝났고, 다음 단계는 아래 열린 이슈입니다.
+제작 계획은 [#56](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/56)(한 주짜리 플레이 가능판을 먼저 만드는 순서)에 정리되어 있고, 게임 시스템 설계는 [`docs/DESIGN.md`](docs/DESIGN.md)에 있습니다. 4단계까지 끝나 **첫 플레이 가능 빌드(은별 1명 · 1주)** 가 완성되었습니다.
 
-- [#52](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/52) GameState autoload — 호감도와 사건 플래그를 한 곳에서 관리
-- [#53](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/53) 평일 루프 최소판 — 시간대마다 행동을 골라 호감도가 바뀜
+완료:
+
+- [#51](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/51) 대사 데이터 분리 — 대본(`.dialogue`)과 공용 재생기
+- [#52](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/52) GameState autoload — 호감도와 사건 플래그
+- [#53](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/53) 평일 루프 최소판
 - [#54](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/54) 주말 최소판 — 금요일 DM 약속, 주말 4칸, 은별 일반 데이트
-- [#55](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/55) 엔딩 판정 최소판 — 호감도와 단서로 해피/노멀/배드 → 첫 플레이 가능 빌드
+- [#55](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/55) 엔딩 판정 최소판 — 해피/노멀/배드
+
+다음은 #56의 5단계(세이브·로드, 휴대폰 UI·학생증)입니다. 세이브·로드는 [#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79)에서 다룹니다. 그 뒤 은우·윤서, 동아리, 교내 장소 탐색, 행사·시험 같은 확장이 이어집니다.
 
 관련 논의: 게임 시스템 설계 문서 [#20](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/20)(PR [#21](https://github.com/LouizXT/YoonGyu-s-Romance-Game/pull/21)), 대사 저장 방식 결정 [#22](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/22). 전체 목록은 [Issues](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues)에서 볼 수 있습니다.
 
