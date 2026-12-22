@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dscm4vcq87p7k"]
 
-[ext_resource type="Script" uid="uid://d3f7p585xcc7d" path="res://scripts/scene_4_1.gd" id="1_u7qpl"]
+[ext_resource type="Script" uid="uid://oppxc41sc1r8" path="res://scripts/scene_music.gd" id="1_u7qpl"]
 [ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
 [ext_resource type="Resource" uid="uid://cmcv4i5p03dk6" path="res://dialogue/scene4-1.dialogue" id="dlg_script"]
 [ext_resource type="AudioStream" uid="uid://damrl1a5xt2m7" path="res://미연시 게임 자료/배경음악, 효과음/씬4 BGM.mp3" id="2_q2eoo"]
@@ -9,6 +9,7 @@
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1514259451]
 script = ExtResource("1_u7qpl")
 scene_music = ExtResource("2_q2eoo")
+volume_restore_time = 0.8
 
 [node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=607712442]
 
