@@ -602,10 +602,30 @@ func _test_menu() -> void:
 	await process_frame
 	await process_frame
 	_check(_pm.confirm_dialog.is_asking(), "이미 있는 칸에 저장하면 덮어쓰기 확인")
+	var old_info: Dictionary = _sm.get_slot_info("slot_3")
+	var message: String = _pm.confirm_dialog.message_label.text
+	_check(message.contains(String(old_info["label"])) and message.contains("은별 호감도 30") and message.contains(String(old_info["saved_at"])), "덮어쓰기 확인 창에 저장된 위치·호감도·시각이 나옴 (%s)" % message.replace("\n", " / "))
+	_check(_gs.get_affection("eunbyeol") == 35 and not message.contains("호감도 35"), "확인 창의 호감도는 지금 값이 아니라 저장된 값")
 	_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
 	await process_frame
 	await process_frame
 	_check(not _pm.confirm_dialog.is_asking() and FileAccess.get_file_as_string(_sm.save_dir.path_join("slot_3.json")) == saved_text, "덮어쓰기를 취소하면 파일이 그대로")
+	# 손상된 칸·더 새로운 버전의 칸은 사유가 나온다
+	for case in [["slot_2", "{not json", "불러올 수 없음 · 파일이 손상되었습니다"], ["slot_1", "{\"version\": 99, \"checkpoint\": \"???\"}", "불러올 수 없음 · 더 새로운 버전의 저장 파일입니다"]]:
+		_write_raw(case[0], case[1])
+		_pm.slots.refresh()
+		await process_frame
+		await process_frame # 새로 그린 칸이 자리 잡은 뒤에 누른다
+		_click(_pm.slots.row_buttons[case[0]].get_global_rect().get_center())
+		await process_frame
+		await process_frame
+		_check(_pm.confirm_dialog.is_asking() and _pm.confirm_dialog.message_label.text.contains(case[2]), "%s 칸 덮어쓰기 확인 창에 사유가 나옴" % case[0])
+		_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
+		await process_frame
+		await process_frame
+		_check(not _pm.confirm_dialog.is_asking() and FileAccess.get_file_as_string(_sm.save_dir.path_join("%s.json" % case[0])) == case[1], "%s 칸 덮어쓰기를 취소하면 파일이 그대로" % case[0])
+	DirAccess.remove_absolute(_sm.save_dir.path_join("slot_1.json"))
+	_pm.slots.refresh()
 	_click(_pm.slots.row_buttons["slot_3"].get_global_rect().get_center())
 	await process_frame
 	await process_frame
