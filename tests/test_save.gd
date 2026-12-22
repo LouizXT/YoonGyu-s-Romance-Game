@@ -606,6 +606,7 @@ func _test_menu() -> void:
 	var message: String = _pm.confirm_dialog.message_label.text
 	_check(message.contains(String(old_info["label"])) and message.contains("은별 호감도 30") and message.contains(String(old_info["saved_at"])), "덮어쓰기 확인 창에 저장된 위치·호감도·시각이 나옴 (%s)" % message.replace("\n", " / "))
 	_check(_gs.get_affection("eunbyeol") == 35 and not message.contains("호감도 35"), "확인 창의 호감도는 지금 값이 아니라 저장된 값")
+	_check_dialog_size("덮어쓰기(정상 칸)")
 	_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
 	await process_frame
 	await process_frame
@@ -620,6 +621,7 @@ func _test_menu() -> void:
 		await process_frame
 		await process_frame
 		_check(_pm.confirm_dialog.is_asking() and _pm.confirm_dialog.message_label.text.contains(case[2]), "%s 칸 덮어쓰기 확인 창에 사유가 나옴" % case[0])
+		_check_dialog_size("덮어쓰기(%s)" % case[0])
 		_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
 		await process_frame
 		await process_frame
@@ -688,6 +690,7 @@ func _test_title() -> void:
 	await process_frame
 	await process_frame
 	_check(_pm.confirm_dialog.is_asking(), "자동 저장이 있는데 게임 시작을 누르면 확인")
+	_check_dialog_size("새 게임 확인")
 	_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
 	await _real(0.3)
 	_check(not _pm.confirm_dialog.is_asking() and current_scene == title and not start_button.disabled, "취소하면 타이틀에 그대로 있음 (%s, %s, %s)" % [_pm.confirm_dialog.is_asking(), current_scene.scene_file_path if current_scene else "없음", start_button.disabled])
@@ -794,6 +797,17 @@ func _test_title_leaving() -> void:
 	_check(_pm.get_state() == "slots", "확인 창에서 취소한 뒤에는 이어하기가 동작함")
 	await _press_cancel()
 	_reset_dir()
+
+
+## 확인 창 크기 (#100): 가로 760, 세로 280 이하, 화면 가운데, 문구가 자동 줄바꿈 없이 3줄.
+func _check_dialog_size(label: String) -> void:
+	var panel: Control = _pm.confirm_dialog.get_node("Panel")
+	var rect: Rect2 = panel.get_global_rect()
+	var screen: Vector2 = _pm.confirm_dialog.get_viewport_rect().size
+	var lines: int = _pm.confirm_dialog.message_label.get_line_count()
+	_check(is_equal_approx(rect.size.x, 760.0) and rect.size.y <= 280.0, "%s: 확인 창이 가로 760, 세로 280 이하 (%s)" % [label, rect.size])
+	_check(rect.get_center().distance_to(screen / 2.0) < 1.0, "%s: 확인 창이 화면 가운데에 있음 (%s)" % [label, rect.get_center()])
+	_check(lines == 3, "%s: 문구가 자동 줄바꿈 없이 3줄 (%d줄)" % [label, lines])
 
 
 # --- 자동 진행·도구 ---

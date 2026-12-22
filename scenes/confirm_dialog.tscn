@@ -36,29 +36,29 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -560.0
-offset_top = -100.0
-offset_right = 560.0
-offset_bottom = 100.0
+offset_left = -380.0
+offset_top = -80.0
+offset_right = 380.0
+offset_bottom = 80.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 60
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 60
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 36
+theme_override_constants/separation = 22
 
 [node name="Message" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 30
 text = "확인 문구"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -66,16 +66,18 @@ autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 40
+theme_override_constants/separation = 24
 
 [node name="NoButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 90)
+custom_minimum_size = Vector2(0, 64)
+theme_override_font_sizes/font_size = 34
 text = "취소"
 
 [node name="YesButton" type="Button" parent="Panel/Margin/VBox/Buttons"]
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 90)
+custom_minimum_size = Vector2(0, 64)
+theme_override_font_sizes/font_size = 34
 text = "확인"
