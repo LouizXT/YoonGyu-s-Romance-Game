@@ -84,7 +84,8 @@ func _input(event: InputEvent) -> void:
 
 ## 게임을 멈추고 일시정지 메뉴를 연다.
 func open_menu() -> void:
-	if is_open() or not SaveManager.has_checkpoint():
+	# 씬 전환 페이드 중에는 열지 않는다. 페이드 레이어(128)가 메뉴(100)보다 위라 검은 화면 아래에서 게임만 멈춘다
+	if is_open() or not SaveManager.has_checkpoint() or SoundManager.is_changing_scene():
 		return
 	_in_game = true
 	_prev_focus = root_control.get_viewport().gui_get_focus_owner()

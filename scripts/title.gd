@@ -32,6 +32,9 @@ func _ready() -> void:
     credits_button.pressed.connect(_on_credits_button_pressed)
 
 func _on_continue_button_pressed() -> void:
+    # 타이틀을 떠나는 중(게임 시작·제작진을 누른 뒤)이거나 확인 창·저장 칸 화면이 떠 있으면 동작하지 않는다 (#79)
+    if start_button.disabled or credits_button.disabled or PauseMenu.is_open() or PauseMenu.confirm_dialog.is_asking():
+        return
     await PauseMenu.open_slots_from_title()
     # 불러오지 않고 돌아왔으면 저장 상태가 바뀌었을 수 있으니 다시 본다
     if is_instance_valid(continue_button) and continue_button.is_inside_tree():
@@ -39,6 +42,9 @@ func _on_continue_button_pressed() -> void:
         continue_button.grab_focus()
 
 func _on_credits_button_pressed() -> void:
+    # 저장 칸 화면·확인 창이 떠 있는 동안에는 뒤의 버튼을 누를 수 없다 (#79)
+    if PauseMenu.is_open() or PauseMenu.confirm_dialog.is_asking():
+        return
     # 중복 클릭 방지 후 스탭롤 씬으로 이동
     credits_button.disabled = true
     if credits_scene_path != "":

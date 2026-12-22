@@ -13,7 +13,8 @@ func _ready():
 
 func _on_start_button_pressed():
 	# 자동 저장이 있으면 새로 시작해도 되는지 먼저 확인한다 (#79). 새 게임이 진행되면 자동 저장 칸이 덮어써진다.
-	if _asking:
+	# 확인 창·저장 칸 화면이 떠 있는 동안에는 뒤의 버튼을 누를 수 없다
+	if _asking or PauseMenu.is_open() or PauseMenu.confirm_dialog.is_asking():
 		return
 	if SaveManager.slot_has_file(SaveManager.SLOT_AUTO):
 		_asking = true

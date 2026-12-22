@@ -74,6 +74,8 @@ func _run() -> void:
 	await _test_fade_then_load()
 	await _test_menu()
 	await _test_title()
+	await _test_esc_during_fade()
+	await _test_title_leaving()
 	_finish()
 
 
@@ -630,7 +632,7 @@ func _test_menu() -> void:
 	_check(not paused and _pm.get_state() == "" and _gs.get_affection("eunbyeol") == 30, "확인하면 불러오고 게임이 다시 진행됨 (호감도 30)")
 
 	# 타이틀로: 확인하면 타이틀, 체크포인트·메뉴 없음
-	await _until(func(): return _sm.has_checkpoint())
+	await _until(func(): return _sm.has_checkpoint() and not _snd.is_changing_scene()) # 불러온 뒤 페이드 인이 끝나야 ESC 가 열림
 	_snd.set_bgm_volume(0.0)
 	await _press_cancel()
 	_click(_pm.title_button.get_global_rect().get_center())
@@ -684,6 +686,93 @@ func _test_title() -> void:
 	_click(_pm.slots.row_buttons["slot_1"].get_global_rect().get_center())
 	await _until(func(): return current_scene != null and current_scene.get_instance_id() != old_id and current_scene.scene_file_path == LOOP_PATH)
 	_check(not _pm.confirm_dialog.is_asking() and _pm.get_state() == "", "타이틀에서 불러오기는 확인 없이 이어짐")
+	_reset_dir()
+
+
+func _test_esc_during_fade() -> void:
+	print("[씬 전환 페이드 중 ESC]")
+	_gs.start_new_game()
+	_gs.set_time(1, 2)
+	await _open_scene(LOOP_PATH)
+	await _until(func(): return _sm.has_checkpoint())
+	_snd.change_scene_with_fade(SCENE5_PATH)
+	_check(_snd.is_changing_scene(), "페이드가 진행 중")
+	await _press_cancel()
+	_check(_pm.get_state() == "" and not paused, "페이드 중 ESC: 메뉴가 열리지 않고 게임이 멈추지 않음")
+	await _until(func(): return current_scene != null and current_scene.scene_file_path == SCENE5_PATH and not _snd.is_changing_scene())
+	await _until(func(): return _sm.get_checkpoint().get("scene", "") == SCENE5_PATH)
+	await _press_cancel()
+	_check(_pm.get_state() == "main" and paused, "페이드가 끝난 뒤 ESC: 메뉴가 열림")
+	await _press_cancel()
+	_reset_dir()
+
+
+func _test_title_leaving() -> void:
+	print("[타이틀을 떠나는 중 이어하기·뒤의 버튼]")
+	_gs.start_new_game()
+	_sm.mark_checkpoint(LOOP_PATH, "월요일 등교", {}, "", false)
+	_sm.save_to_slot("slot_1")
+	_sm.clear_checkpoint()
+	# 게임 시작 직후 (1.5초 대기 중)
+	await _open_scene(TITLE_PATH)
+	await _real(0.2)
+	var title: Node = current_scene
+	_click(title.start_button.get_global_rect().get_center())
+	await process_frame
+	_check(title.start_button.disabled, "게임 시작을 누르면 시작 버튼이 잠김")
+	_click(title.continue_button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	_check(not _pm.is_open(), "게임 시작 직후 이어하기를 눌러도 저장 칸 화면이 열리지 않음")
+	await _wait_scene("res://scenes/scene1.tscn")
+	await _real(0.3)
+	_check(not _pm.is_open() and not paused, "다음 씬(scene1)에 도착했을 때도 닫혀 있음")
+	# 제작진 직후
+	await _open_scene(TITLE_PATH)
+	await _real(0.2)
+	title = current_scene
+	_click(title.credits_button.get_global_rect().get_center())
+	_click(title.continue_button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	_check(not _pm.is_open(), "제작진 직후 이어하기를 눌러도 저장 칸 화면이 열리지 않음")
+	await _wait_scene("res://scenes/제작진.tscn")
+	await _real(0.3)
+	_check(not _pm.is_open() and not paused, "제작진 씬에 도착했을 때도 닫혀 있음")
+	# 저장 칸 화면이 떠 있는 동안 뒤의 타이틀 버튼
+	await _open_scene(TITLE_PATH)
+	await _real(0.2)
+	title = current_scene
+	_click(title.continue_button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	_check(_pm.get_state() == "slots", "이어하기로 저장 칸 화면이 열림")
+	title.credits_button.pressed.emit()
+	title.start_button.pressed.emit()
+	await _real(0.3)
+	_check(current_scene == title and not title.start_button.disabled and not title.credits_button.disabled, "저장 칸 화면이 떠 있는 동안 뒤의 시작·제작진 버튼이 동작하지 않음")
+	await _press_cancel()
+	# 새 게임 확인 창에서 취소하면 이어하기가 다시 동작
+	_gs.start_new_game()
+	_sm.mark_checkpoint(LOOP_PATH, "월요일 등교", {}, "", true)
+	_sm.clear_checkpoint()
+	await _open_scene(TITLE_PATH)
+	await _real(0.2)
+	title = current_scene
+	_click(title.start_button.get_global_rect().get_center())
+	await process_frame
+	await process_frame
+	_check(_pm.confirm_dialog.is_asking(), "새 게임 확인 창이 뜸")
+	title.continue_button.pressed.emit()
+	await process_frame
+	_check(not _pm.is_open(), "확인 창이 떠 있는 동안 이어하기가 동작하지 않음")
+	_click(_pm.confirm_dialog.no_button.get_global_rect().get_center())
+	await _real(0.2)
+	title.continue_button.pressed.emit()
+	await process_frame
+	await process_frame
+	_check(_pm.get_state() == "slots", "확인 창에서 취소한 뒤에는 이어하기가 동작함")
+	await _press_cancel()
 	_reset_dir()
 
 
