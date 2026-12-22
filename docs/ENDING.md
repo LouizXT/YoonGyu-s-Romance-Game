@@ -7,6 +7,7 @@
 | 파일 | 역할 |
 |---|---|
 | `scenes/ending.tscn`, `scripts/ending.gd` | 결정적 순간 → 판정 → 엔딩 장면 → 엔딩 카드 → 타이틀 |
+| `scripts/stage.gd` | 평일·주말·엔딩이 함께 쓰는 공통 동작 (JSON 읽기, 장면 재생, 페이드 인·아웃·씬 전환, #85) |
 | `data/ending_rules.json` | 판정 규칙: 기준 호감도, 단서 목록, 대본·제목, 엔딩 이름, 배드 힌트 문구 |
 | `dialogue/ending/moment_eunbyeol.dialogue` | 은별 결정적 순간 (자리표시 대사) |
 | `dialogue/ending/endings_eunbyeol.dialogue` | 엔딩 3종 `happy` / `normal` / `bad` (자리표시 대사) |
