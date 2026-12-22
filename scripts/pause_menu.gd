@@ -178,7 +178,7 @@ func _save_slot(slot_id: String) -> void:
 	# 이미 쓴 칸(깨진 칸 포함)에는 확인을 받고 덮어쓴다
 	if SaveManager.slot_has_file(slot_id):
 		var slot_label: String = slots.slot_name(slot_id)
-		if not await confirm("%s 칸에 이미 저장이 있습니다.\n덮어쓸까요?" % slot_label, "덮어쓰기", "취소"):
+		if not await confirm("%s 칸에 이미 저장이 있습니다.\n%s\n덮어쓸까요?" % [slot_label, _overwrite_message(slot_id)], "덮어쓰기", "취소"):
 			return
 	var ok := SaveManager.save_to_slot(slot_id)
 	slots.refresh()
@@ -188,6 +188,21 @@ func _save_slot(slot_id: String) -> void:
 		slots.show_message("저장하지 못했습니다. 저장 칸은 그대로입니다.", true)
 	if slots.row_buttons.has(slot_id) and not slots.row_buttons[slot_id].disabled:
 		slots.row_buttons[slot_id].grab_focus()
+
+
+## 덮어쓰기 확인 창의 둘째 줄: 그 칸의 기존 저장 내용. 호감도는 지금 값이 아니라 저장된 값이다.
+func _overwrite_message(slot_id: String) -> String:
+	var info: Dictionary = SaveManager.get_slot_info(slot_id)
+	match info["status"]:
+		SaveManager.STATUS_BROKEN:
+			return "불러올 수 없음 · 파일이 손상되었습니다"
+		SaveManager.STATUS_NEWER:
+			return "불러올 수 없음 · 더 새로운 버전의 저장 파일입니다"
+	var text := "%s · 은별 호감도 %d" % [String(info["label"]), int(info["affection"])]
+	var saved_at: String = String(info["saved_at"])
+	if saved_at != "":
+		text += " · " + saved_at
+	return text
 
 
 func _load_slot(slot_id: String) -> void:
