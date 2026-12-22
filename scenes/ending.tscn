@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
 [ext_resource type="Texture2D" uid="uid://tlfqwuw3nr06" path="res://미연시 게임 자료/배경/윤규 방 사진.png" id="bg_room"]
 [ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
+[ext_resource type="AudioStream" uid="uid://caqskn3cu0paq" path="res://미연시 게임 자료/배경음악, 효과음/프롤로그 BGM.mp3" id="music_ending"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 bg_color = Color(0.07, 0.055, 0.11, 0.92)
@@ -23,6 +24,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("ui_theme")
 script = ExtResource("1_ending")
+scene_music = ExtResource("music_ending")
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1

@@ -5,9 +5,18 @@ extends Control
 ## 씬에는 DialoguePlayer 와 BlackScreen 노드가 있어야 한다.
 
 @export var fade_duration: float = 0.6
+## 이 씬에서 틀 배경음악. 비워 두면 앞 씬의 음악이 이어진다 (scene_music.gd 와 같은 규칙). (#87)
+@export var scene_music: AudioStream
 
 @onready var dialogue_player: Control = $DialoguePlayer
 @onready var black_screen: ColorRect = $BlackScreen
+
+
+## 씬이 열리면 scene_music 을 튼다. 상속한 씬의 _ready() 첫 줄에서 super() 로 부른다.
+## 체크포인트에 새 음악이 기록되도록 mark_checkpoint 보다 먼저 불러야 한다.
+func _ready() -> void:
+	if scene_music:
+		SoundManager.play_music(scene_music)
 
 
 ## JSON 파일을 읽는다. 읽지 못하거나 Dictionary 가 아니면 빈 Dictionary.

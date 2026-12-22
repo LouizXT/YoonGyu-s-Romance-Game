@@ -63,6 +63,7 @@ var _resume: Dictionary = {}
 
 
 func _ready() -> void:
+	super()
 	summary_panel.visible = false
 	action_menu.shown.connect(func(labels: Array): menu_shown.emit(labels))
 	action_menu.chosen.connect(func(index: int): action_chosen.emit(index))

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://wwqnqwvrww2mr" path="res://scenes/dialogue_player.tscn" id="dlg_player_scene"]
 [ext_resource type="Script" uid="uid://36qt114vn610" path="res://scripts/choice_container.gd" id="ui_choices"]
 [ext_resource type="Script" path="res://scripts/action_menu.gd" id="action_menu"]
+[ext_resource type="AudioStream" uid="uid://c1qwvvskhefte" path="res://미연시 게임 자료/배경음악, 효과음/씬3,6 BGM.mp3" id="music_weekday"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
 bg_color = Color(0.07, 0.055, 0.11, 0.72)
@@ -23,6 +24,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("ui_theme")
 script = ExtResource("1_loop")
+scene_music = ExtResource("music_weekday")
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1

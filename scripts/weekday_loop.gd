@@ -46,6 +46,7 @@ var action_buttons: Array[Button]:
 
 
 func _ready() -> void:
+	super()
 	action_menu.shown.connect(func(labels: Array): menu_shown.emit(labels))
 	action_menu.chosen.connect(func(index: int): action_chosen.emit(index))
 	schedule = load_json(SCHEDULE_PATH)
