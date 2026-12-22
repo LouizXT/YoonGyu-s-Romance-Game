@@ -14,6 +14,7 @@ extends SceneTree
 ## 엔딩 스크립트·엔딩 씬은 GameState autoload 를 쓰므로 preload 하지 않고 실행 중에 load 한다
 ## (스크립트를 preload 하면 autoload 가 등록되기 전에 컴파일돼 실패한다).
 
+const SaveSandbox = preload("res://tests/save_sandbox.gd")
 const ENDING_SCENE_PATH: String = "res://scenes/ending.tscn"
 const ENDING_SCRIPT_PATH: String = "res://scripts/ending.gd"
 const TITLE_SCENE_PATH: String = "res://scenes/title.tscn"
@@ -35,6 +36,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# 씬을 열면 자동 저장이 되므로, 플레이어의 실제 저장(user://saves) 대신 테스트 전용 폴더를 쓴다 (#79)
+	SaveSandbox.use(self, "ending")
 	_game_state = root.get_node("GameState")
 	_ending_script = load(ENDING_SCRIPT_PATH)
 	Engine.time_scale = TIME_SCALE
@@ -397,6 +400,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	await SaveSandbox.cleanup(self)
 	Engine.time_scale = 1.0
 	print("")
 	if _failures == 0:

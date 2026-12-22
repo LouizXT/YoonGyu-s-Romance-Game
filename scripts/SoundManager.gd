@@ -6,14 +6,20 @@ var color_rect: ColorRect
 ## 다음 대사 씬을 대본의 이 제목부터 시작시킨다 (예: 10-2 → 10 의 "choices"). 한 번 쓰면 비운다.
 var next_start_title: String = ""
 var bgm_volume_tween: Tween
+## change_scene_with_fade 의 진행 중인 페이드 (#79). 불러오기가 도중에 취소할 수 있게 보관한다.
+var _fade_tween: Tween
 
+## 배경음악 기본 볼륨 (선형). 씬 시작과 불러오기가 이 값으로 되돌린다.
+const DEFAULT_BGM_VOLUME: float = 0.5
 const SILENT_DB: float = -80.0
 const SFX_TWEEN_META: StringName = &"sfx_tween"
 
 func _ready():
 	# 1. 배경음악 플레이어 설정
 	bgm_player = AudioStreamPlayer.new()
-	bgm_player.volume_db = linear_to_db(0.5) # 기본 볼륨 50%
+	bgm_player.volume_db = linear_to_db(DEFAULT_BGM_VOLUME) # 기본 볼륨 50%
+	# 일시정지 메뉴(#79)가 열려 있어도 배경음악은 계속 흐른다. 볼륨 트윈은 SoundManager 에 묶여 있어 멈춘다.
+	bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(bgm_player)
 	bgm_player.finished.connect(bgm_player.play) # 무한 반복
 
@@ -97,20 +103,65 @@ func fade_out_sfx(duration: float = 1.0):
 		child.set_meta(SFX_TWEEN_META, fade_tween)
 
 # 씬 전환 (페이드 효과)
+# 페이드 아웃 → 씬 바꾸기 → 페이드 인을 트윈 하나로 이어, 불러오기가 cancel_scene_change() 로 통째로 멈출 수 있다. (#79)
 func change_scene_with_fade(scene_path: String):
 	if color_rect.color.a > 0:
 		return
 
-	# 페이드 아웃 (화면 어두워짐)
-	var tween = create_tween()
-	tween.tween_property(color_rect, "color:a", 1.0, 0.5)
-	
-	await tween.finished
-	get_tree().change_scene_to_file(scene_path)
+	# 페이드 아웃 (화면 어두워짐) → 씬 바꾸기 → 페이드 인 (화면 밝아짐)
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(color_rect, "color:a", 1.0, 0.5)
+	_fade_tween.tween_callback(func(): get_tree().change_scene_to_file(scene_path))
+	_fade_tween.tween_property(color_rect, "color:a", 0.0, 0.5)
 
-	# 페이드 인 (화면 밝아짐)
-	var fade_in_tween = create_tween()
-	fade_in_tween.tween_property(color_rect, "color:a", 0.0, 0.5)
+## 진행 중인 change_scene_with_fade 를 멈추고 화면을 밝힌다. 불러오기·타이틀로 가기 직전에 부른다. (#79)
+## 이걸 안 부르면 옛 페이드가 나중에 옛 씬으로 바꾸거나 화면을 검게 남길 수 있다.
+func cancel_scene_change() -> void:
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_fade_tween = null
+	color_rect.color.a = 0.0
+
+## 씬 전환이 진행 중인가 (페이드로 화면이 어둡거나 페이드 트윈이 살아 있다).
+func is_changing_scene() -> bool:
+	return color_rect.color.a > 0.0 or (_fade_tween != null and _fade_tween.is_valid())
+
+## 화면을 바로 검게 덮고 씬을 바꾼 뒤 서서히 밝힌다. 불러오기가 쓴다. (#79)
+## 옛 씬이 페이드 아웃 0.5초 동안 계속 진행하다가 스스로 씬을 바꾸는 일이 없도록 페이드 아웃을 건너뛴다.
+func change_scene_instant(scene_path: String) -> Error:
+	cancel_scene_change()
+	color_rect.color.a = 1.0
+	var error := get_tree().change_scene_to_file(scene_path)
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(color_rect, "color:a", 0.0, 0.5)
+	return error
+
+## 불러오기·타이틀로 가기에서 소리를 "자연스럽게 도착했을 때" 상태로 되돌린다. (#79)
+## 남은 효과음을 모두 끄고, 볼륨 페이드를 멈춰 기본 볼륨으로 되돌리고(Scene 4 선택지는 볼륨을 0 으로 줄인다),
+## music_path 가 있으면 그 음악을, 없으면 지금 음악을 멈춘다. 같은 음악이 이미 나오는 중이면 다시 시작하지 않는다.
+func reset_audio(music_path: String = "") -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer and child != bgm_player:
+			if child.has_meta(SFX_TWEEN_META):
+				var old_tween: Tween = child.get_meta(SFX_TWEEN_META)
+				if old_tween and old_tween.is_valid():
+					old_tween.kill()
+			child.queue_free()
+	set_bgm_volume(DEFAULT_BGM_VOLUME)
+	var stream: AudioStream = null
+	if music_path != "" and ResourceLoader.exists(music_path):
+		stream = load(music_path) as AudioStream
+	if stream:
+		play_music(stream)
+	else:
+		bgm_player.stop()
+		bgm_player.stream = null
+
+## 지금 재생 중인 배경음악의 리소스 경로. 없으면 "".
+func get_music_path() -> String:
+	if bgm_player.stream and bgm_player.playing:
+		return bgm_player.stream.resource_path
+	return ""
 
 # 대사 씬이 시작할 대본 제목을 돌려준다. next_start_title 이 있으면 그것을 쓰고 비운다.
 func take_start_title(default_title: String) -> String:

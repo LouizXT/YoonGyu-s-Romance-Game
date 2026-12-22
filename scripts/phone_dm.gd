@@ -123,17 +123,17 @@ func _run(resource: DialogueResource, title: String) -> void:
 					wait = float(line.get_tag_value("typing"))
 				if wait > 0.0:
 					_set_typing(true)
-					await get_tree().create_timer(wait).timeout
+					await get_tree().create_timer(wait, false).timeout
 					_set_typing(false)
 				_add_message("theirs", line.text)
-			await get_tree().create_timer(message_gap).timeout
+			await get_tree().create_timer(message_gap, false).timeout
 
 		var next_id: String = line.next_id
 		var responses: Array = line.responses.filter(func(r): return r.is_allowed)
 		if responses.size() > 0:
 			var response: DialogueResponse = responses[await _choose_reply(responses)]
 			_add_message("mine", response.text)
-			await get_tree().create_timer(message_gap).timeout
+			await get_tree().create_timer(message_gap, false).timeout
 			next_id = response.next_id
 		line = await DialogueManager.get_next_dialogue_line(resource, next_id, [self])
 

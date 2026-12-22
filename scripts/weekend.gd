@@ -61,6 +61,8 @@ var action_buttons: Array[Button]:
 		return action_menu.buttons
 ## 이번 주 월요일의 GameState.day
 var _week_base: int = 0
+## 불러오기로 들어왔을 때 이어 할 지점 (#79): {"phase": "friday_dm" / "slots" / "sunday_night", "slot": 칸 번호}. 처음부터면 빈 Dictionary.
+var _resume: Dictionary = {}
 
 
 func _ready() -> void:
@@ -71,6 +73,7 @@ func _ready() -> void:
 	dialogue_player.extra_game_states = [self]
 	schedule = load_schedule(SCHEDULE_PATH)
 	_week_base = GameState.day - GameState.get_weekday()
+	_resume = _parse_progress(SaveManager.take_progress(scene_file_path))
 	_run_weekend()
 
 
@@ -103,37 +106,69 @@ func get_slot_options() -> Array:
 	return options
 
 
+## 저장 파일의 진행 정보를 이어 할 지점으로 바꾼다. 알 수 없는 값이면 빈 Dictionary(처음부터). activity_log 도 여기서 복원한다. (#79)
+func _parse_progress(progress: Dictionary) -> Dictionary:
+	var phase: String = String(progress.get("phase", ""))
+	if not ["friday_dm", "slots", "sunday_night"].has(phase):
+		return {}
+	var slot: int = clampi(int(progress.get("slot", 0)), 0, WEEKEND_SLOTS.size() - 1)
+	activity_log = []
+	for entry in progress.get("activity_log", []):
+		if entry is Array and entry.size() == 2:
+			activity_log.append([String(entry[0]), String(entry[1])])
+	return {"phase": phase, "slot": slot}
+
+
+## 지금 시점을 체크포인트로 남긴다 (#79). progress 에 주말에 한 일(activity_log)을 함께 넣는다.
+func _mark_checkpoint(phase: String, slot: int, label: String, auto_save: bool) -> void:
+	var progress := {"phase": phase, "slot": slot, "activity_log": activity_log.duplicate(true)}
+	SaveManager.mark_checkpoint(scene_file_path, label, progress, "", auto_save)
+
+
 func _run_weekend() -> void:
+	var phase: String = _resume.get("phase", "friday_dm")
 	black_screen.visible = true
 	black_screen.color.a = 1.0
-	_set_hud("금요일 · 밤")
+	if phase == "friday_dm":
+		_set_hud("금요일 · 밤")
+	else:
+		_update_hud()
 	var fade_in := create_tween()
 	fade_in.tween_property(black_screen, "color:a", 0.0, fade_duration)
 	await fade_in.finished
 	black_screen.visible = false
 
-	# 1. 금요일 밤 DM
-	phase_started.emit("friday_dm")
-	var dm: Dictionary = schedule.get("dm", {})
-	var dm_resource: DialogueResource = load(dm.get("dialogue", ""))
-	if dm_resource and phone_dm.open(dm_resource, dm.get("title", "start"), dm.get("contact", "")):
-		await phone_dm.finished
-	else:
-		push_error("weekend: 금요일 밤 DM 대본을 열지 못했습니다: %s" % dm)
+	# 1. 금요일 밤 DM (불러온 경우 이미 지난 단계는 건너뛴다)
+	if phase == "friday_dm":
+		_mark_checkpoint("friday_dm", 0, "금요일 밤 DM", true)
+		phase_started.emit("friday_dm")
+		var dm: Dictionary = schedule.get("dm", {})
+		var dm_resource: DialogueResource = load(dm.get("dialogue", ""))
+		if dm_resource and phone_dm.open(dm_resource, dm.get("title", "start"), dm.get("contact", "")):
+			await phone_dm.finished
+		else:
+			push_error("weekend: 금요일 밤 DM 대본을 열지 못했습니다: %s" % dm)
 
 	# 2. 주말 4칸
-	phase_started.emit("weekend_slots")
-	for slot in WEEKEND_SLOTS:
-		await get_tree().create_timer(slot_pause).timeout
-		GameState.set_time(_week_base + slot[0], slot[1])
-		_update_hud()
-		slot_started.emit(GameState.day, GameState.time_slot)
-		await _run_slot()
+	if phase != "sunday_night":
+		phase_started.emit("weekend_slots")
+		var first_slot: int = _resume.get("slot", 0) if phase == "slots" else 0
+		for i in range(first_slot, WEEKEND_SLOTS.size()):
+			var slot: Array = WEEKEND_SLOTS[i]
+			await get_tree().create_timer(slot_pause, false).timeout
+			GameState.set_time(_week_base + slot[0], slot[1])
+			_update_hud()
+			# 체크포인트: 시간을 맞춘 뒤, 메뉴를 띄우기 전. 자동 저장은 토·일 오전만
+			_mark_checkpoint("slots", i, "%s요일 %s" % [GameState.get_weekday_name(), GameState.get_time_slot_name()], slot[1] == 0)
+			slot_started.emit(GameState.day, GameState.time_slot)
+			await _run_slot()
 
 	# 3. 일요일 밤 정리
-	await get_tree().create_timer(slot_pause).timeout
+	if phase != "sunday_night":
+		await get_tree().create_timer(slot_pause, false).timeout
 	GameState.set_time(_week_base + SUNDAY_NIGHT[0], SUNDAY_NIGHT[1])
 	_update_hud()
+	_mark_checkpoint("sunday_night", 0, "일요일 밤 정리", true)
 	phase_started.emit("sunday_night")
 	await _show_summary()
 	_finish_weekend()
