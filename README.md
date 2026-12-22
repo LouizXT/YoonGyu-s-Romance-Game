@@ -30,7 +30,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 
 조작: 클릭 또는 `ui_accept`(Enter/Space)로 대사를 넘기고, 타이핑 중에 누르면 대사 전체가 바로 표시됩니다. **ESC**로 일시정지 메뉴(계속하기·저장하기·불러오기·타이틀로)를 열고, 타이틀의 "이어하기"에서 저장 칸을 골라 불러옵니다. 불러오면 저장할 때의 시간대(본편은 씬)의 처음부터 이어집니다.
 
-**내보내기:** `export_presets.cfg`에 `Windows Desktop` 프리셋(x86_64, PCK 내장)이 있습니다. 에디터의 **프로젝트 → 내보내기**에서 이 프리셋으로 내보내면 `단짠단짠 윤규의 학교생활.exe`가 만들어집니다. Godot 4.6 내보내기 템플릿이 설치되어 있어야 합니다.
+**내보내기:** `export_presets.cfg`에 `Windows Desktop` 프리셋(x86_64, PCK 내장)이 있습니다. 에디터의 **프로젝트 → 내보내기**에서 이 프리셋으로 내보내면 `단짠단짠 윤규의 학교생활.exe`가 만들어집니다. Godot 4.6 내보내기 템플릿이 설치되어 있어야 합니다. 게임이 쓰지 않는 소재와 `tests/`는 프리셋의 `exclude_filter`로 내보내기에서 제외됩니다(파일은 저장소에 그대로 있습니다). 제외한 소재를 게임에서 쓰기 시작하면 `exclude_filter`에서 해당 항목을 빼야 하며, 빼지 않으면 `test_export_filter.gd`가 실패하고 어떤 파일이 제외 대상을 참조하는지 알려 줍니다.
 
 ### 씬 흐름
 
@@ -123,6 +123,7 @@ if not GameState.has_flag("clue_eunbyeol_volunteer")
 ```bash
 godot --headless --path . --import
 godot --headless --path . --script tests/test_game_state.gd     # GameState 단위 테스트
+godot --headless --path . --script tests/test_export_filter.gd  # 내보내기 제외 목록이 쓰는 소재를 빼지 않았는지
 godot --headless --path . --script tests/test_weekday_loop.gd   # 평일 월~금 자동 진행
 godot --headless --path . --script tests/test_weekend.gd        # 주말 단계
 godot --headless --path . --script tests/test_ending.gd         # 엔딩 판정
