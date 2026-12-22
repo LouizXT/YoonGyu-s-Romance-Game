@@ -35,7 +35,7 @@ SaveManager.mark_checkpoint(scene_file_path, "화면에 보일 위치", progress
 
 - `scene_file_path`: 불러오면 열 씬 (`res://scenes/` 아래 `.tscn`).
 - `progress`: 씬이 이어 하려면 필요한 정보 (주말은 `{"phase", "slot", "activity_log"}`). 없으면 `{}`. 불러오면 씬이 `_ready`에서 `SaveManager.take_progress(scene_file_path)`로 받는다. 한 번 받으면 비워지고, 불러오기가 아닌 일반 진행에서는 항상 비어 있다.
-- **자식 노드의 `_ready`가 루트보다 먼저 실행된다.** 본편 씬은 루트 스크립트(`scene_*.gd`)가 음악을 틀고 `dialogue_player`는 그 자식이다. 그래서 `dialogue_player`는 `current_scene`이 아니라 `owner.scene_file_path`로 씬 경로를 얻는다. 체크포인트의 음악은 그 시점에 나오던 음악(이전 씬 것)이고, 씬이 자기 음악을 틀면 덮어쓴다.
+- **자식 노드의 `_ready`가 루트보다 먼저 실행된다.** 본편 씬은 루트 스크립트(`scene_*.gd`)가 음악을 틀고 `dialogue_player`는 그 자식이다. 그래서 `dialogue_player`는 `current_scene`이 아니라 `owner.scene_file_path`로 씬 경로를 얻는다. 대화창 노드 묶음은 `scenes/dialogue_player.tscn` 인스턴스(#84)이고 스크립트는 그 루트에 붙어 있으므로, 재생기 노드의 `owner`는 바깥 본편 씬의 루트다(그 자식의 `owner`는 공용 씬이라 쓸 수 없다). 체크포인트의 음악은 그 시점에 나오던 음악(이전 씬 것)이고, 씬이 자기 음악을 틀면 덮어쓴다.
 - 시작 제목처럼 "한 번 쓰면 비워지는" 값(`SoundManager.next_start_title`)은 체크포인트를 남기는 시점에 먼저 꺼내 저장한다.
 - 게임 진행 스크립트의 대기는 `get_tree().create_timer(초, false)`로 쓴다. 기본값(`process_always = true`)은 일시정지 중에도 흘러서 메뉴가 열린 동안 게임이 진행된다.
 
