@@ -9,6 +9,7 @@
 | `scenes/weekday_loop.tscn`, `scripts/weekday_loop.gd` | 시간대 진행, 행동 메뉴, 구석 표시(요일·시간대·D-day) |
 | `scripts/action_menu.gd` | 행동 메뉴(텍스트 버튼). #54 에서 주말 단계와 함께 쓰도록 분리 |
 | `scripts/stage.gd` | 평일·주말·엔딩이 함께 쓰는 공통 동작 (JSON 읽기, 장면 재생, 페이드 인·아웃·씬 전환, #85) |
+| `scenes/weekday_loop.tscn` 의 루트 `scene_music` | 평일 배경음악 (#87). 임시로 `씬3,6 BGM.mp3`. 곡을 바꾸려면 이 값을 바꾼다 |
 | `data/weekday_schedule.json` | 요일 × 시간대별 일정 (고정 이벤트 또는 행동 목록) |
 | `dialogue/weekday/events.dialogue` | 고정 이벤트 장면 (자리표시 대사) |
 | `dialogue/weekday/actions.dialogue` | 행동 장면 (자리표시 대사) |

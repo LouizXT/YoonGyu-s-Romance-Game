@@ -17,6 +17,7 @@ const SFX_TWEEN_META: StringName = &"sfx_tween"
 func _ready():
 	# 1. 배경음악 플레이어 설정
 	bgm_player = AudioStreamPlayer.new()
+	bgm_player.bus = "BGM" # default_bus_layout.tres 의 BGM 버스 (#87)
 	bgm_player.volume_db = linear_to_db(DEFAULT_BGM_VOLUME) # 기본 볼륨 50%
 	# 일시정지 메뉴(#79)가 열려 있어도 배경음악은 계속 흐른다. 볼륨 트윈은 SoundManager 에 묶여 있어 멈춘다.
 	bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
