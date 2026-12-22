@@ -17,7 +17,7 @@ scene_music = ExtResource("2_xe6oi")
 
 [node name="Background (ex)" type="Sprite2D" parent="ParallaxLayer" unique_id=793510047]
 position = Vector2(783.99994, 328)
-scale = Vector2(0.65972227, 0.57407415)
+scale = Vector2(1.0390626, 0.9041668)
 texture = ExtResource("3_ndyqm")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="ParallaxLayer" unique_id=817782780]
