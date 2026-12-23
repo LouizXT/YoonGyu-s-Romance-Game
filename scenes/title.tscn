@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bh7t7hsqawd66" path="res://scripts/title.gd" id="1_3xoar"]
 [ext_resource type="Texture2D" uid="uid://v15wwc2dcdi1" path="res://미연시 게임 자료/배경/IMG_1760.PNG" id="2_3xoar"]
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="3_3xoar"]
+[ext_resource type="FontVariation" uid="uid://bjua4dlgfnt01" path="res://ui/dialogue_font.tres" id="3_3xoar"]
 [ext_resource type="Script" uid="uid://dxpv2bant6pwg" path="res://scripts/button.gd" id="3_kpexm"]
 [ext_resource type="AudioStream" uid="uid://caqskn3cu0paq" path="res://미연시 게임 자료/배경음악, 효과음/프롤로그 BGM.mp3" id="music_title"]
 
