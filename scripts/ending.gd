@@ -48,7 +48,7 @@ func _ready() -> void:
 	card_panel.visible = false
 	rules = load_rules(RULES_PATH)
 	# 세이브·로드 (#79): 결정적 순간 전을 체크포인트로 남기고 자동 저장한다
-	SaveManager.mark_checkpoint(scene_file_path, "엔딩 — 결정적 순간", {}, "", true)
+	SaveManager.mark_checkpoint(scene_file_path, "엔딩 · 결정적 순간", {}, "", true)
 	_run_ending()
 
 

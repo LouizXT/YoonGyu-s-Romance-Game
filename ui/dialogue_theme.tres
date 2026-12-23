@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://dfr3flu51yf13"]
 
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="1_dialog"]
+[ext_resource type="FontVariation" uid="uid://bjua4dlgfnt01" path="res://ui/dialogue_font.tres" id="1_dialog"]
 [ext_resource type="FontFile" uid="uid://dp1354aqf18lq" path="res://미연시 게임 자료/씬 대화창 라벨 폰트.ttf" id="2_label"]
 
 [sub_resource type="Gradient" id="Gradient_choice"]

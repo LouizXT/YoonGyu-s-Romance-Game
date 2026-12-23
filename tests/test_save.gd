@@ -412,7 +412,7 @@ func _test_ending() -> void:
 	await _open_scene(ENDING_PATH)
 	await _until(func(): return _phases.has("moment"))
 	var cp: Dictionary = _sm.get_checkpoint()
-	_check(cp.get("scene", "") == ENDING_PATH and cp.get("label", "") == "엔딩 — 결정적 순간", "결정적 순간 전 체크포인트")
+	_check(cp.get("scene", "") == ENDING_PATH and cp.get("label", "") == "엔딩 · 결정적 순간", "결정적 순간 전 체크포인트")
 	_check(_sm.read_slot("auto")["status"] == "ok", "엔딩 결정적 순간은 자동 저장")
 	_check(_sm.save_to_slot("slot_1"), "저장")
 	_gs.add_affection("eunbyeol", -90)
