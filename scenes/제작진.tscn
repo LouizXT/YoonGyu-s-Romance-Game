@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bcakw4omaleey" path="res://미연시 게임 자료/배경/메인.png" id="1_u34ra"]
 [ext_resource type="Script" path="res://scripts/credits.gd" id="2_cred"]
-[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="3_font"]
+[ext_resource type="FontVariation" uid="uid://bjua4dlgfnt01" path="res://ui/dialogue_font.tres" id="3_font"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" unique_id=1830650933]
 

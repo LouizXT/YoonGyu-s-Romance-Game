@@ -72,6 +72,8 @@ func _ready() -> void:
 	typing_label.modulate.a = 0.0
 	close_button.visible = false
 	close_button.pressed.connect(_on_close_pressed)
+	# 말풍선이 늘거나 줄바꿈으로 높이가 늦게 정해져 스크롤 범위가 바뀔 때마다 끝으로 내린다
+	scroll.get_v_scroll_bar().changed.connect(_scroll_to_bottom)
 
 
 ## DM 창을 열고 resource 대본의 title 제목부터 재생한다. 끝나면 finished.
@@ -185,7 +187,6 @@ func _add_message(kind: String, text: String) -> void:
 	messages.add_child(row)
 	history.append([kind, text])
 	message_shown.emit(kind, text)
-	_scroll_to_bottom.call_deferred()
 
 
 func _make_bubble(text: String, color: Color) -> PanelContainer:
@@ -229,7 +230,6 @@ func _set_typing(on: bool) -> void:
 
 
 func _scroll_to_bottom() -> void:
-	await get_tree().process_frame
 	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
 
 

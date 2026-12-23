@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" format=3 uid="uid://bjua4dlgfnt01"]
+
+[ext_resource type="FontFile" uid="uid://ckwm8j23rerqe" path="res://ui/fonts/Jua-Regular.ttf" id="1_jua"]
+[ext_resource type="FontFile" uid="uid://c3hke4g8x0y85" path="res://미연시 게임 자료/대사 텍스트.ttf" id="2_dialog"]
+[ext_resource type="FontFile" uid="uid://dp1354aqf18lq" path="res://미연시 게임 자료/씬 대화창 라벨 폰트.ttf" id="3_label"]
+
+[resource]
+base_font = ExtResource("1_jua")
+fallbacks = Array[Font]([ExtResource("2_dialog"), ExtResource("3_label")])

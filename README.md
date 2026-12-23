@@ -60,9 +60,9 @@ intro.tscn (videos/intro.ogv)
 | `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
 | `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `SAVE.md`(세이브·로드), `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
 | `tests/` | 헤드리스 테스트 스크립트. [테스트](#테스트) 참고 |
-| `ui/` | 대화창 테마와 그라디언트(`dialogue_theme.tres`, `dialogue_box_gradient.tres`) |
+| `ui/` | 대화창 테마와 그라디언트(`dialogue_theme.tres`, `dialogue_box_gradient.tres`), 대사 폰트(`dialogue_font.tres`: 주아체 + 기호용 fallback 폰트 2개, 폰트 파일과 OFL 라이선스는 `fonts/`) |
 | `videos/` | Ogg Theora 영상(`.ogv`). `intro.ogv`(인트로), `prologue_school.ogv`(프롤로그 종료 영상) |
-| `미연시 게임 자료/` | 에셋. `배경/`(배경 이미지), `배경음악, 효과음/`(BGM·효과음 mp3), `Font/`(Paperlogy 폰트), 대화창 UI 이미지·대사 폰트 등 |
+| `미연시 게임 자료/` | 에셋. `배경/`(배경 이미지), `배경음악, 효과음/`(BGM·효과음 mp3), `Font/`(Paperlogy 폰트), 대화창 UI 이미지, 대사 폰트(`대사 텍스트.ttf`, `씬 대화창 라벨 폰트.ttf`는 주아체에 없는 기호용 fallback) 등 |
 | `addons/dialogue_manager/` | Dialogue Manager 애드온 |
 | `CLAUDE.md` | 작업 규칙(issue-first, 브랜치, PR, 머지 흐름) |
 
@@ -131,6 +131,7 @@ godot --headless --path . --script tests/test_full_loop.gd      # 타이틀 → 
 godot --headless --path . --script tests/test_save.gd           # 세이브·로드, 일시정지 메뉴
 godot --headless --path . --script tests/test_dialogue_player.gd # 공용 대화창 씬, 선택지 4개
 godot --headless --path . --script tests/test_scene_music.gd    # 본편 씬 배경음악·볼륨 복원·오디오 버스
+godot --headless --path . --script tests/test_dialogue_font.gd  # 대사 폰트(주아체) 적용, 쓰는 모든 글자가 게임 폰트에 있는지
 ```
 
 하나라도 실패하면 종료 코드 1로 끝납니다. 씬을 여는 테스트는 저장 폴더를 `user://test_saves_*`로 바꿔 쓰고 끝나면 지우므로, 플레이어의 실제 저장(`user://saves`)은 건드리지 않습니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.
