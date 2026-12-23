@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## 테마 기본 폰트·타이틀·제작진이 ui/dialogue_font.tres를 쓰는지,
 ## 대본과 화면에 쓰는 모든 글자가 게임에 든 폰트(주아체와 fallbacks)에 있는지 확인한다.
+## 글자 폭이 0인 글자도 없는 글자로 본다.
 ## 글자가 없으면 실행하는 PC의 시스템 폰트로 나오므로, 없는 글자와 그 글자가 든 파일을 알려 주고 실패한다.
 
 const FONT_PATH: String = "res://ui/dialogue_font.tres"
@@ -117,7 +118,8 @@ func _test_glyphs(font: Font) -> void:
 	_check(scanned > 0 and not sources.is_empty(), "검사한 파일 %d개, 글자 %d종" % [scanned, sources.size()])
 	var missing: Array[String] = []
 	for code in sources:
-		if not font.has_char(code):
+		# 폰트에 등록만 되고 모양이 비어 있는 글자(폭 0, 예: "—")도 없는 글자로 본다
+		if not font.has_char(code) or font.get_char_size(code, 30).x <= 0.0:
 			if KNOWN_MISSING.has(code):
 				print("  note - 알려진 예외(시스템 폰트로 나옴): '%s'(U+%04X) ← %s" % [char(code), code, sources[code]])
 				continue

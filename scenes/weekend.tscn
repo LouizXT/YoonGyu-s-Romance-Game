@@ -154,7 +154,7 @@ theme_override_constants/separation = 24
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 48
-text = "일요일 밤 — 이번 주 정리"
+text = "일요일 밤 · 이번 주 정리"
 horizontal_alignment = 1
 
 [node name="Text" type="Label" parent="Summary/Panel/Margin/VBox"]

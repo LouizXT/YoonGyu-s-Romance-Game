@@ -186,7 +186,7 @@ func build_summary_text() -> String:
 				"success": result = "성공"
 				"fail": result = "어색하게 끝남"
 				_: result = "함"
-		lines.append("주말 데이트: %s — %s" % [partner, result])
+		lines.append("주말 데이트: %s · %s" % [partner, result])
 	else:
 		lines.append("주말 데이트: 약속 없음")
 	for entry in activity_log:

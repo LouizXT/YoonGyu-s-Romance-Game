@@ -45,6 +45,7 @@ func _run() -> void:
 	var game_state: Node = root.get_node("GameState")
 	for value in [0, 30, 59, 60, 80]:
 		await _test_dm(game_state, value)
+	await _test_dm_scroll()
 	await _test_weekend_with_date(game_state)
 	await _test_weekend_without_date(game_state)
 	_finish()
@@ -176,6 +177,31 @@ func _test_dm(game_state: Node, value: int) -> void:
 		_check(texts.contains("이번 주말은 좀 바빠서"), "친구 단계 거절 대사")
 	_check(game_state.get_affection("eunbyeol") == value, "호감도 변화 없는 답장이면 호감도 그대로 (%d)" % game_state.get_affection("eunbyeol"))
 	print("    %s" % texts)
+	dm.queue_free()
+	await process_frame
+
+
+## 말풍선이 쌓여 스크롤이 생겨도, 줄바꿈으로 높이가 늦게 정해져도 마지막 말풍선이 끝까지 보이는지 (#111)
+func _test_dm_scroll() -> void:
+	print("[DM 스크롤: 마지막 말풍선이 잘리지 않음]")
+	var dm: Control = load(PHONE_DM_SCENE_PATH).instantiate()
+	root.add_child(dm)
+	await process_frame
+	dm.visible = true
+	dm.modulate.a = 1.0
+	var long_text := "이건 줄바꿈이 여러 번 일어나도록 일부러 길게 쓴 말풍선이야. 높이가 늦게 정해져도 끝까지 보여야 해."
+	for i in 8:
+		dm._add_message("theirs" if i % 2 == 0 else "mine", long_text)
+		await process_frame
+	for i in 2:
+		await process_frame
+	var scroll: ScrollContainer = dm.scroll
+	var last: Control = dm.messages.get_child(dm.messages.get_child_count() - 1)
+	var bar: ScrollBar = scroll.get_v_scroll_bar()
+	_check(bar.max_value > bar.page, "스크롤이 생길 만큼 말풍선이 쌓임 (%.0f > %.0f)" % [bar.max_value, bar.page])
+	var view_bottom: float = scroll.get_global_rect().end.y
+	var last_bottom: float = last.get_global_rect().end.y
+	_check(last_bottom <= view_bottom + 1.0, "마지막 말풍선 아래쪽이 스크롤 영역 안에 있음 (%.0f <= %.0f)" % [last_bottom, view_bottom])
 	dm.queue_free()
 	await process_frame
 

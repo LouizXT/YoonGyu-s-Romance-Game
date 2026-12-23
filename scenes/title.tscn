@@ -21,12 +21,13 @@ texture = ExtResource("2_3xoar")
 [node name="Label" type="Label" parent="ParallaxLayer" unique_id=378360715]
 offset_left = 280.0
 offset_top = 152.0
-offset_right = 1647.0
+offset_right = 1640.0
 offset_bottom = 311.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_3xoar")
 theme_override_font_sizes/font_size = 120
-text = "     단짠단짠 윤규의 학교생활"
+text = "단짠단짠 윤규의 학교생활"
+horizontal_alignment = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="ParallaxLayer" unique_id=810895440]
 
