@@ -60,9 +60,9 @@ color = Color(0, 0, 0, 1)
 
 [node name="Button2" type="Button" parent="ParallaxLayer" unique_id=160869215]
 offset_left = 824.0
-offset_top = 704.0
+offset_top = 802.0
 offset_right = 1104.0
-offset_bottom = 778.0
+offset_bottom = 876.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("3_3xoar")
 theme_override_font_sizes/font_size = 50
@@ -79,4 +79,15 @@ theme_override_colors/font_disabled_color = Color(0, 0, 0, 0.3)
 theme_override_fonts/font = ExtResource("3_3xoar")
 theme_override_font_sizes/font_size = 50
 text = "이어하기"
+flat = true
+
+[node name="SettingsButton" type="Button" parent="ParallaxLayer"]
+offset_left = 824.0
+offset_top = 704.0
+offset_right = 1104.0
+offset_bottom = 780.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("3_3xoar")
+theme_override_font_sizes/font_size = 50
+text = "설정"
 flat = true

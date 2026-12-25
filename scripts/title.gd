@@ -9,6 +9,7 @@ extends ParallaxBackground
 @onready var start_button: Button = $ParallaxLayer/Button
 @onready var credits_button: Button = $ParallaxLayer/Button2
 @onready var continue_button: Button = $ParallaxLayer/ContinueButton
+@onready var settings_button: Button = $ParallaxLayer/SettingsButton
 
 func _ready() -> void:
     # 타이틀에서는 일시정지 메뉴를 열지 않는다 (#79)
@@ -23,10 +24,14 @@ func _ready() -> void:
     tween.parallel().tween_property(start_button, "modulate:a", 1.0, ui_fade_in_duration)
     tween.parallel().tween_property(credits_button, "modulate:a", 1.0, ui_fade_in_duration)
     tween.parallel().tween_property(continue_button, "modulate:a", 1.0, ui_fade_in_duration)
+    tween.parallel().tween_property(settings_button, "modulate:a", 1.0, ui_fade_in_duration)
 
     # 이어하기: 저장이 하나라도 있어야 켜진다. 저장 칸 화면에서 불러올 칸을 고른다 (#79)
     continue_button.disabled = not SaveManager.has_any_save()
     continue_button.pressed.connect(_on_continue_button_pressed)
+
+    # 설정 버튼 → 설정 화면 (#114)
+    settings_button.pressed.connect(_on_settings_button_pressed)
 
     # 제작진 버튼 → 스탭롤 씬으로 전환
     credits_button.pressed.connect(_on_credits_button_pressed)
@@ -40,6 +45,14 @@ func _on_continue_button_pressed() -> void:
     if is_instance_valid(continue_button) and continue_button.is_inside_tree():
         continue_button.disabled = not SaveManager.has_any_save()
         continue_button.grab_focus()
+
+func _on_settings_button_pressed() -> void:
+    # 이어하기와 같은 조건: 타이틀을 떠나는 중이거나 다른 화면이 떠 있으면 동작하지 않는다 (#114)
+    if start_button.disabled or credits_button.disabled or PauseMenu.is_open() or PauseMenu.confirm_dialog.is_asking():
+        return
+    await PauseMenu.open_settings_from_title()
+    if is_instance_valid(settings_button) and settings_button.is_inside_tree():
+        settings_button.grab_focus()
 
 func _on_credits_button_pressed() -> void:
     # 저장 칸 화면·확인 창이 떠 있는 동안에는 뒤의 버튼을 누를 수 없다 (#79)
@@ -62,3 +75,5 @@ func _set_ui_alpha(alpha: float) -> void:
         credits_button.modulate.a = alpha
     if continue_button:
         continue_button.modulate.a = alpha
+    if settings_button:
+        settings_button.modulate.a = alpha
