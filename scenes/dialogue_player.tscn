@@ -6,6 +6,12 @@
 [ext_resource type="Texture2D" uid="uid://cd12um4ungiue" path="res://ui/dialogue_box_gradient.tres" id="4_box"]
 [ext_resource type="Script" uid="uid://xui28ofnk23w" path="res://scripts/dialogue_name_label.gd" id="5_name"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bar"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+
 [node name="DialoguePlayer" type="Control"]
 layout_mode = 3
 anchors_preset = 0
@@ -51,6 +57,58 @@ offset_right = 1620.0
 offset_bottom = 1050.0
 mouse_filter = 2
 scroll_active = false
+
+[node name="ControlBar" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 1220.0
+offset_top = 762.0
+offset_right = 1620.0
+offset_bottom = 818.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="LogButton" type="Button" parent="ControlBar"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.07, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 28
+theme_override_styles/focus = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bar")
+text = "기록"
+
+[node name="AutoButton" type="Button" parent="ControlBar"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.07, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 28
+theme_override_styles/focus = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bar")
+text = "자동"
+
+[node name="SkipButton" type="Button" parent="ControlBar"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_outline_color = Color(0.04, 0.03, 0.07, 0.9)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 28
+theme_override_styles/focus = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover_pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_bar")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_bar")
+text = "스킵"
 
 [node name="NextIndicator" type="Polygon2D" parent="."]
 visible = false

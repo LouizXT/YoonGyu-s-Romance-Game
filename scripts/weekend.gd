@@ -195,6 +195,7 @@ func build_summary_text() -> String:
 
 
 func _show_summary() -> void:
+	DialogueControl.stop_skip() # 정리 화면은 스킵하지 않는다 (#115)
 	summary_label.text = build_summary_text()
 	summary_panel.visible = true
 	summary_panel.modulate.a = 0.0
