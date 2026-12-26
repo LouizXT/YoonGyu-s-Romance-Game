@@ -14,6 +14,8 @@ extends ParallaxBackground
 func _ready() -> void:
     # 타이틀에서는 일시정지 메뉴를 열지 않는다 (#79)
     SaveManager.clear_checkpoint()
+    # 대사 기록과 스킵·자동은 타이틀로 오면 비운다 (#115)
+    DialogueControl.reset()
     # play_music 은 같은 곡이 나오는 중이면 다시 시작하지 않는다 (프롤로그·제작진 → 타이틀은 끊기지 않음)
     if scene_music:
         SoundManager.play_music(scene_music)

@@ -18,6 +18,7 @@ const STATE_NONE: String = ""
 const STATE_MAIN: String = "main"
 const STATE_SLOTS: String = "slots"
 const STATE_SETTINGS: String = "settings"
+const STATE_LOG: String = "log"
 
 @onready var root_control: Control = $Root
 @onready var dim: ColorRect = $Root/Dim
@@ -29,6 +30,7 @@ const STATE_SETTINGS: String = "settings"
 @onready var title_button: Button = $Root/MainPanel/Margin/VBox/TitleButton
 @onready var slots: Control = $Root/SaveSlots
 @onready var settings_panel: Control = $Root/SettingsPanel
+@onready var dialogue_log: Control = $Root/DialogueLog
 @onready var confirm_dialog: Control = $Root/ConfirmDialog
 
 var _state: String = STATE_NONE
@@ -50,6 +52,7 @@ func _ready() -> void:
 	slots.slot_picked.connect(_on_slot_picked)
 	slots.back_requested.connect(_on_slots_back)
 	settings_panel.back_requested.connect(_on_settings_back)
+	dialogue_log.back_requested.connect(resume)
 	MenuFocus.ring([resume_button, save_button, load_button, settings_button, title_button])
 
 
@@ -57,12 +60,17 @@ func is_open() -> bool:
 	return _state != STATE_NONE
 
 
-## 메뉴 상태 ("", "main", "slots", "settings"). 테스트에서 읽는다.
+## 메뉴 상태 ("", "main", "slots", "settings", "log"). 테스트에서 읽는다.
 func get_state() -> String:
 	return _state
 
 
 func _input(event: InputEvent) -> void:
+	# 기록 화면(#115)은 L 로도 닫는다. 대사 재생기의 L(열기)이 먼저 처리되면 이 입력은 오지 않는다
+	if _state == STATE_LOG and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
+		get_viewport().set_input_as_handled()
+		resume()
+		return
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	if _state == STATE_NONE:
@@ -83,7 +91,7 @@ func _input(event: InputEvent) -> void:
 		_on_slots_back()
 	elif _state == STATE_SETTINGS:
 		_on_settings_back()
-	elif _state == STATE_MAIN:
+	elif _state == STATE_MAIN or _state == STATE_LOG:
 		resume()
 
 
@@ -102,10 +110,27 @@ func open_menu() -> void:
 	opened.emit()
 
 
+## 대화 기록 화면을 연다 (#115). open_menu() 와 같은 조건에서 열고 게임을 멈춘다.
+## 닫을 때(ESC·L·"닫기")는 메뉴를 거치지 않고 바로 게임으로 돌아간다. 열 때 스킵은 끈다.
+func open_log() -> void:
+	if is_open() or not SaveManager.has_checkpoint() or SoundManager.is_changing_scene():
+		return
+	DialogueControl.stop_skip()
+	_in_game = true
+	_prev_focus = root_control.get_viewport().gui_get_focus_owner()
+	get_tree().paused = true
+	root_control.visible = true
+	main_panel.visible = false
+	_state = STATE_LOG
+	dialogue_log.open(DialogueControl.log)
+	opened.emit()
+
+
 func _show_main() -> void:
 	_state = STATE_MAIN
 	slots.close()
 	settings_panel.close()
+	dialogue_log.close()
 	main_panel.visible = true
 	resume_button.grab_focus()
 
@@ -127,6 +152,7 @@ func _close_all() -> void:
 	main_panel.visible = false
 	slots.close()
 	settings_panel.close()
+	dialogue_log.close()
 	closed.emit()
 
 
