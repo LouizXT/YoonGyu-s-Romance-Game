@@ -9,7 +9,7 @@
 | `scenes/ending.tscn`, `scripts/ending.gd` | 결정적 순간 → 판정 → 엔딩 장면 → 엔딩 카드 → 타이틀 |
 | `scripts/stage.gd` | 평일·주말·엔딩이 함께 쓰는 공통 동작 (JSON 읽기, 장면 재생, 페이드 인·아웃·씬 전환, #85) |
 | `scenes/ending.tscn` 의 루트 `scene_music` | 엔딩 배경음악 (#87). 임시로 `프롤로그 BGM.mp3`. 곡을 바꾸려면 이 값을 바꾼다 |
-| `data/ending_rules.json` | 판정 규칙: 기준 호감도, 단서 목록, 대본·제목, 엔딩 이름, 배드 힌트 문구 |
+| `data/ending_rules.json` | 판정 규칙: 기준 호감도, 단서 목록, 대본·제목, 엔딩 이름, 배드 힌트 문구, 학생증 관계 노트 문구(`name`·`note`) |
 | `dialogue/ending/moment_eunbyeol.dialogue` | 은별 결정적 순간 (자리표시 대사) |
 | `dialogue/ending/endings_eunbyeol.dialogue` | 엔딩 3종 `happy` / `normal` / `bad` (자리표시 대사) |
 | `dialogue/weekend/activities.dialogue` | `friends` 장면에서 단서 `clue_eunbyeol_volunteer` 를 얻는다 |
@@ -66,6 +66,26 @@
 | `date_failed` | 데이트 결과 플래그 `date_result_eunbyeol` 이 `fail` |
 | `low_affection` | 그 밖 (데이트까지 했지만 호감도 부족) |
 
+### 관계 노트 (`name`, `note`, #116)
+
+학생증 화면(`scripts/student_card.gd`)의 관계 노트가 읽는 키다. 판정(`decide()`·`judge()`)은 읽지 않는다. `ending.gd` 는 고치지 않았다.
+
+- `name`: 노트에 보일 이름.
+- `note`: 조건 목록. `note` 가 있는 캐릭터만 학생증에 나오므로, 다른 캐릭터는 데이터만 더하면 늘어난다. 값 계산은 `scripts/relation_note.gd` 의 `build(id, rule)`.
+
+| `kind` | 이룸 | 놓침 | 문구 |
+|---|---|---|---|
+| `date` | `date_result_<id>` = `success` | 같은 플래그 = `fail` | `text`. `{appointment_min}` 은 `GameState.APPOINTMENT_MIN_AFFECTION` |
+| `affection` | 호감도 ≥ `min_affection` | 없음 | `text`. `{min_affection}` 은 `min_affection` |
+| `clue` | `clues[index]` 플래그가 있음 | 없음 | 모를 때 `hidden`, 알 때 `shown` |
+| `moment` | `choice_flag` 가 true | 없음 | 전 `hidden`, 후 `shown` |
+
+- 기준 호감도(85)·단서 플래그·결정적 순간 플래그는 `note` 에 다시 적지 않고 `min_affection`, `clues`, `choice_flag` 를 읽는다. 값을 바꾸면 노트와 판정이 함께 바뀐다. 약속 기준(60)은 `GameState` 상수를 쓴다.
+- 얻지 않은 단서·결정적 순간은 `hidden` 문구("???")만 화면에 올라간다. `shown` 문구는 얻은 뒤에만 노드에 들어간다.
+- 모든 조건을 이룬 상태는 `judge()` 의 happy 와 같다(`tests/test_student_card.gd` 가 확인).
+- 관계 단계는 호감도 0~29 아는 사이, 30~59 친구, 60~79 썸, 80 이상 특별한 사이(설계 문서 「호감도 단계」).
+- 문구는 임시값이고, 학생증의 반·번호·동아리와 실제 단서 내용은 작가진이 정한다. 학생 정보는 `data/student_card.json`.
+
 ## 잠긴 선택지
 
 대본의 선택지 기본 동작은 그대로다. 조건 `[if ...]` 이 맞지 않으면 숨는다. 선택지에 `[#show_locked]` 태그를 붙이면 조건이 맞지 않을 때 숨기지 않고 회색으로 잠가 보여 준다.
@@ -82,6 +102,7 @@
 
 ```
 godot --headless --path . --script tests/test_ending.gd      # 판정 경계, 힌트 4가지, 단서, 잠금, 엔딩 씬 4번 진행
+godot --headless --path . --script tests/test_student_card.gd # 학생증 관계 노트 값, 판정과의 일치, 화면, 일시정지 메뉴
 godot --headless --path . --script tests/test_full_loop.gd   # 타이틀 → Scene 1, Scene 11 → … → 엔딩 → 타이틀, 해피/노멀/배드 3경로
 ```
 
@@ -89,4 +110,4 @@ godot --headless --path . --script tests/test_full_loop.gd   # 타이틀 → Sce
 
 ## 아직 없는 것 (이슈 #55 Non-goals)
 
-관계 노트·학생증 UI, 기한(마감) 시스템, 여러 주 진행, 은우·윤서 루트, 실제 대사와 실제 단서 내용.
+기한(마감) 시스템(관계 노트와 학생증 화면은 #116), 여러 주 진행, 은우·윤서 루트, 실제 대사와 실제 단서 내용.

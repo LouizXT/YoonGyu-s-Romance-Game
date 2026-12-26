@@ -7,7 +7,7 @@
 | 조각 | 파일 | 하는 일 |
 | --- | --- | --- |
 | `SaveManager` (autoload) | `scripts/SaveManager.gd` | 체크포인트 보관, 저장·불러오기, 파일 검증 |
-| `PauseMenu` (autoload) | `scenes/pause_menu.tscn`, `scripts/pause_menu.gd` | ESC 메뉴, 저장 칸 화면·설정 화면·확인 창의 주인 |
+| `PauseMenu` (autoload) | `scenes/pause_menu.tscn`, `scripts/pause_menu.gd` | ESC 메뉴, 저장 칸 화면·설정 화면·학생증 화면·확인 창의 주인 |
 | 저장 칸 화면 | `scenes/save_slots.tscn`, `scripts/save_slots.gd` | 타이틀(불러오기)과 메뉴(저장·불러오기)가 함께 씀 |
 | 확인 창 | `scenes/confirm_dialog.tscn`, `scripts/confirm_dialog.gd` | `PauseMenu.confirm()` |
 | 포커스 도우미 | `scripts/menu_focus.gd` | 키보드 포커스가 메뉴 밖으로 새지 않게 함 |
@@ -83,6 +83,7 @@ ESC(`ui_cancel`)로 열고 닫는다. 게임이 멈춘다(`get_tree().paused`). 
 - 저장 칸 화면: 칸마다 이름, 위치, 은별 호감도, 저장 시각. 빈 칸·깨진 칸·더 새로운 버전은 따로 표시하고 불러오기에서 고를 수 없다. 자동 칸에는 직접 저장할 수 없다.
 - 덮어쓰기 확인 창은 그 칸의 기존 저장 내용(위치 · 은별 호감도 · 저장 시각, 호감도는 지금 값이 아니라 저장된 값)을 함께 보여 준다. 손상된 칸·더 새로운 버전의 칸은 "불러올 수 없음 · 사유"를 보여 준다. 저장 시각이 비어 있으면 그 부분을 뺀다.
 - 확인을 받는 경우: 이미 있는 칸에 덮어쓰기, 게임 도중 불러오기, 타이틀로 가기, 자동 저장이 있는데 새로 시작하기(타이틀의 "게임 시작").
+- 학생증(#116): 메뉴의 "학생증"(계속하기 바로 아래)이 학생증 화면(`scenes/student_card.tscn`)을 연다. 왼쪽은 학생 정보, 오른쪽은 은별 관계 노트(호감도, 관계 단계, 해피 엔딩 조건, 얻은 단서)다. `GameState`와 체크포인트는 읽기만 하고, 열 때마다 새로 그린다. ESC와 "돌아가기"는 메뉴로 돌아간다. 자세한 내용은 `docs/ENDING.md`의 「관계 노트」.
 - 설정(#114): 메뉴의 "설정"(불러오기와 타이틀로 사이)과 타이틀의 "설정"이 같은 설정 화면(`scenes/settings_panel.tscn`)을 연다. 배경음악·효과음 음량(0~100, 5 단위)과 전체 화면이 있고, 바꾸는 즉시 `Settings` autoload가 적용하고 `user://settings.cfg`에 저장한다. 설정은 저장 칸과 별개라 칸을 불러와도 바뀌지 않는다. ESC와 "돌아가기"는 게임 중이면 메뉴로, 타이틀에서 열었으면 타이틀로 돌아간다.
 - 키보드: 위아래 + Enter, ESC로 한 단계 뒤로. 포커스는 메뉴 밖으로 나가지 않는다(`MenuFocus.ring`). 확인 창의 기본 포커스는 취소다.
 

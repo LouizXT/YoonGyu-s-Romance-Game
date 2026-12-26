@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="confirm"]
 [ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue_log.tscn" id="dialogue_log"]
+[ext_resource type="PackedScene" path="res://scenes/student_card.tscn" id="student_card"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.07, 0.055, 0.11, 0.99)
@@ -77,6 +78,11 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 96)
 text = "계속하기"
 
+[node name="CardButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
+text = "학생증"
+
 [node name="SaveButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 96)
@@ -104,6 +110,9 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="DialogueLog" parent="Root" instance=ExtResource("dialogue_log")]
+layout_mode = 1
+
+[node name="StudentCard" parent="Root" instance=ExtResource("student_card")]
 layout_mode = 1
 
 [node name="ConfirmDialog" parent="Root" instance=ExtResource("confirm")]
