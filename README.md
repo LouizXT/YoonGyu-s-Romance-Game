@@ -13,7 +13,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 | 엔진 | **Godot 4.6** (`project.godot`의 `config/features`), 렌더러 Forward Plus |
 | 스크립트 | GDScript (C# 스크립트 없음) |
 | 애드온 | [Dialogue Manager](https://github.com/nathanhoad/godot_dialogue_manager) **3.10.5** (Nathan Hoad, MIT) — `addons/dialogue_manager/`에 포함되어 있고 `project.godot`에서 플러그인이 켜져 있음 |
-| Autoload | `Settings` (`scripts/Settings.gd`, 배경음악·효과음 음량과 전체 화면. `user://settings.cfg`에 저장하며 저장 칸과 별개, #114), `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환. 배경음악은 `BGM` 버스, 효과음은 `SFX` 버스로 나가며 버스는 `default_bus_layout.tres`, #87), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속), `SaveManager` (`scripts/SaveManager.gd`, 세이브·로드), `DialogueControl` (`scripts/DialogueControl.gd`, 스킵·자동 넘김 상태와 대화 기록. 저장 파일에는 넣지 않음, #115), `PauseMenu` (`scenes/pause_menu.tscn`, 일시정지 메뉴·저장 칸 화면·설정 화면·대화 기록 화면·확인 창) |
+| Autoload | `Settings` (`scripts/Settings.gd`, 배경음악·효과음 음량과 전체 화면. `user://settings.cfg`에 저장하며 저장 칸과 별개, #114), `SoundManager` (`scripts/SoundManager.gd`, BGM·효과음·페이드 전환. 배경음악은 `BGM` 버스, 효과음은 `SFX` 버스로 나가며 버스는 `default_bus_layout.tres`, #87), `DialogueManager` (애드온), `GameState` (`scripts/GameState.gd`, 호감도·사건 플래그·날짜와 시간대·주말 약속), `SaveManager` (`scripts/SaveManager.gd`, 세이브·로드), `DialogueControl` (`scripts/DialogueControl.gd`, 스킵·자동 넘김 상태와 대화 기록. 저장 파일에는 넣지 않음, #115), `PauseMenu` (`scenes/pause_menu.tscn`, 일시정지 메뉴·저장 칸 화면·설정 화면·대화 기록 화면·학생증 화면·확인 창) |
 | 화면 | 1920×1080, stretch mode `canvas_items` (창 크기에 맞춰 비율 유지) |
 | Git LFS | 사용하지 않음. `.gitattributes`는 줄바꿈(LF) 정규화만 함 |
 
@@ -28,7 +28,7 @@ Godot로 만드는 한국어 미연시(연애 시뮬레이션) 게임입니다. 
 2. Godot 4.6 프로젝트 매니저에서 **가져오기(Import)** → 클론한 폴더의 `project.godot`을 선택합니다. 처음 열 때 에셋 임포트에 시간이 조금 걸립니다.
 3. **F5(메인 씬 실행)** 를 누르면 메인 씬 `scenes/intro.tscn`부터 시작합니다. 특정 씬만 확인하려면 그 씬을 열고 **F6(현재 씬 실행)** 을 누릅니다.
 
-조작: 클릭 또는 `ui_accept`(Enter/Space)로 대사를 넘기고, 타이핑 중에 누르면 대사 전체가 바로 표시됩니다. **ESC**로 일시정지 메뉴(계속하기·저장하기·불러오기·설정·타이틀로)를 열고, 타이틀의 "이어하기"에서 저장 칸을 골라 불러옵니다. 메뉴와 타이틀의 "설정"에서 배경음악·효과음 음량과 전체 화면을 바꿉니다. 불러오면 저장할 때의 시간대(본편은 씬)의 처음부터 이어집니다.
+조작: 클릭 또는 `ui_accept`(Enter/Space)로 대사를 넘기고, 타이핑 중에 누르면 대사 전체가 바로 표시됩니다. **ESC**로 일시정지 메뉴(계속하기·학생증·저장하기·불러오기·설정·타이틀로)를 열고, 타이틀의 "이어하기"에서 저장 칸을 골라 불러옵니다. "학생증"에서 학생 정보와 은별 관계 노트(호감도, 해피 엔딩 조건, 얻은 단서)를 봅니다. 메뉴와 타이틀의 "설정"에서 배경음악·효과음 음량과 전체 화면을 바꿉니다. 불러오면 저장할 때의 시간대(본편은 씬)의 처음부터 이어집니다.
 
 대사 편의 기능(#115): 대화창 오른쪽 위의 **기록·자동·스킵** 버튼(단축키 **L·A·S**). 스킵은 대사를 빠르게 넘기며 씬이 바뀌어도 이어지고, 선택지·행동 메뉴·휴대폰 DM·주말 정리·엔딩 카드에서 꺼집니다(클릭·Enter로도 꺼지고 그 입력은 대사를 넘기지 않음). 자동은 타이핑이 끝나면 글 길이에 맞춰 기다렸다가 넘기고, 선택지에서는 기다립니다. 기록은 지나간 대사와 고른 선택지를 보여 주며(최대 200개) 보는 동안 게임이 멈추고, 타이틀로 가거나 불러오면 비워집니다. 지금은 안 읽은 대사도 스킵됩니다.
 
@@ -56,10 +56,10 @@ intro.tscn (videos/intro.ogv)
 
 | 경로 | 설명 |
 | --- | --- |
-| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn`, 대화창 `dialogue_player.tscn`(대사 재생기와 대화창 노드 묶음. 위 씬들이 인스턴스로 넣어 쓴다), 대화 기록 화면 `dialogue_log.tscn`(일시정지 메뉴 안) |
-| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `Settings.gd`·`SoundManager.gd`·`GameState.gd`·`SaveManager.gd`·`DialogueControl.gd`, 일시정지 메뉴·저장 칸 화면·설정 화면·대화 기록 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`settings_panel.gd`·`dialogue_log.gd`·`confirm_dialog.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 이 셋의 공통 동작(`stage.gd`: JSON 읽기·장면 재생·페이드), 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 본편 씬 공용 BGM 스크립트(`scene_music.gd`) |
+| `scenes/` | 게임 씬(`.tscn`). 인트로·프롤로그(`game.tscn`)·타이틀·제작진·대사 씬 `scene1`~`scene11`(분기 씬 `scene4-1` 등 포함), 평일 루프 `weekday_loop.tscn`, 주말 `weekend.tscn`, 휴대폰 DM 창 `phone_dm.tscn`, 엔딩 `ending.tscn`, 대화창 `dialogue_player.tscn`(대사 재생기와 대화창 노드 묶음. 위 씬들이 인스턴스로 넣어 쓴다), 대화 기록 화면 `dialogue_log.tscn`·학생증 화면 `student_card.tscn`(일시정지 메뉴 안) |
+| `scripts/` | GDScript. 공용 대사 재생기 `dialogue_player.gd`, autoload `Settings.gd`·`SoundManager.gd`·`GameState.gd`·`SaveManager.gd`·`DialogueControl.gd`, 일시정지 메뉴·저장 칸 화면·설정 화면·대화 기록 화면·학생증 화면·확인 창(`pause_menu.gd`·`save_slots.gd`·`settings_panel.gd`·`dialogue_log.gd`·`student_card.gd`·`confirm_dialog.gd`), 관계 노트 값 계산(`relation_note.gd`), 타이틀(`title.gd`, `button.gd`), 크레딧(`credits.gd`), 평일 루프(`weekday_loop.gd`)·주말(`weekend.gd`)·엔딩(`ending.gd`)과 이 셋의 공통 동작(`stage.gd`: JSON 읽기·장면 재생·페이드), 행동 메뉴(`action_menu.gd`)·휴대폰 DM(`phone_dm.gd`), 본편 씬 공용 BGM 스크립트(`scene_music.gd`) |
 | `dialogue/` | Dialogue Manager 대본(`.dialogue`). 본편 대사 씬마다 하나씩 (`scene1.dialogue` ~ `scene11.dialogue`). 하위 폴더: `weekday/`(평일 이벤트·행동), `weekend/`(DM·데이트·주말 활동), `ending/`(결정적 순간·엔딩 3종) |
-| `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙) |
+| `data/` | 게임 규칙 데이터(JSON). `weekday_schedule.json`(평일 일정), `weekend_schedule.json`(주말 칸·데이트), `ending_rules.json`(엔딩 판정 규칙, 학생증 관계 노트 문구), `student_card.json`(학생증 학생 정보) |
 | `docs/` | 설계·구현 문서. `DESIGN.md`(게임 시스템 설계), `WEEKDAY_LOOP.md`, `WEEKEND.md`, `ENDING.md`, `SAVE.md`(세이브·로드), `DIALOGUE_DECISION.md`(대사 저장 방식 결정) |
 | `tests/` | 헤드리스 테스트 스크립트. [테스트](#테스트) 참고 |
 | `ui/` | 대화창 테마와 그라디언트(`dialogue_theme.tres`, `dialogue_box_gradient.tres`), 대사 폰트(`dialogue_font.tres`: 주아체 + 기호용 fallback 폰트 2개, 폰트 파일과 OFL 라이선스는 `fonts/`) |
@@ -136,6 +136,7 @@ godot --headless --path . --script tests/test_scene_music.gd    # 본편 씬 배
 godot --headless --path . --script tests/test_dialogue_font.gd  # 대사 폰트(주아체) 적용, 쓰는 모든 글자가 게임 폰트에 있는지
 godot --headless --path . --script tests/test_settings.gd       # 설정(음량·전체 화면) 값·파일·버스, 설정 화면 조작
 godot --headless --path . --script tests/test_dialogue_control.gd # 스킵·자동 넘김·대화 기록
+godot --headless --path . --script tests/test_student_card.gd   # 학생증 화면·관계 노트, 엔딩 판정과의 일치
 ```
 
 하나라도 실패하면 종료 코드 1로 끝납니다. 씬을 여는 테스트는 저장 폴더를 `user://test_saves_*`로 바꿔 쓰고 끝나면 지우므로, 플레이어의 실제 저장(`user://saves`)은 건드리지 않습니다. 테스트의 기대값은 대본(`.dialogue`)의 임시 수치를 따르므로, 대본의 호감도 수치나 일정을 바꾸면 테스트의 기대값도 함께 고쳐야 합니다.
@@ -154,8 +155,9 @@ godot --headless --path . --script tests/test_dialogue_control.gd # 스킵·자�
 - [#79](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/79) 세이브·로드 — 자동 저장, 저장 칸 3개, 일시정지 메뉴와 이어하기
 - [#114](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/114) 설정 화면 — 배경음악·효과음 음량, 전체 화면
 - [#115](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/115) 대사 편의 기능 — 스킵, 자동 넘김, 대화 기록
+- [#116](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/116) 학생증 화면 — 학생 정보, 은별 관계 노트(호감도, 해피 엔딩 조건, 얻은 단서)
 
-다음은 #56의 5단계 가운데 휴대폰 UI·학생증입니다. 그 뒤 은우·윤서, 동아리, 교내 장소 탐색, 행사·시험 같은 확장이 이어집니다.
+다음은 #56의 5단계 가운데 휴대폰 UI입니다. 그 뒤 은우·윤서, 동아리, 교내 장소 탐색, 행사·시험 같은 확장이 이어집니다.
 
 관련 논의: 게임 시스템 설계 문서 [#20](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/20)(PR [#21](https://github.com/LouizXT/YoonGyu-s-Romance-Game/pull/21)), 대사 저장 방식 결정 [#22](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues/22). 전체 목록은 [Issues](https://github.com/LouizXT/YoonGyu-s-Romance-Game/issues)에서 볼 수 있습니다.
 
