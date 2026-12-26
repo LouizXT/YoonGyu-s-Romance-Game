@@ -123,6 +123,7 @@ func _run() -> void:
 	await _test_stop_points()
 	await _test_log_screen()
 	await _test_reset()
+	await _test_load_during_alarm()
 	_finish()
 
 
@@ -701,6 +702,33 @@ func _test_reset() -> void:
 	await _wait_scene(TITLE_PATH)
 	await process_frame
 	_check(_dc.log.is_empty() and not _dc.skip_on and not _dc.auto_on, "타이틀로 가면 기록이 비고 스킵·자동이 꺼짐")
+
+
+# --- 11. 알람을 기다리는 중에 불러오기 ---
+
+func _test_load_during_alarm() -> void:
+	print("[씬 1 알람을 기다리는 중에 불러오면 옛 재생기가 대본을 시작하지 않음]")
+	Engine.time_scale = 1.0
+	_dc.reset()
+	_gs.start_new_game()
+	change_scene_to_file(SCENE5_PATH)
+	await _wait_scene(SCENE5_PATH)
+	await _until(func(): return _sm.has_checkpoint() and not root.get_node("SoundManager").is_changing_scene())
+	_check(_sm.save_to_slot("slot_1"), "슬롯 1 에 저장 (씬 5)")
+	_dc.reset()
+	change_scene_to_file(SCENE1_PATH)
+	await _wait_scene(SCENE1_PATH)
+	var old_player := _player()
+	# 검은 화면이 걷히는 1.5초 뒤부터 알람을 기다린다. 대사는 아직 시작 전이다
+	await _real(2.0)
+	_check(is_instance_valid(old_player) and not old_player.is_playing and _dc.log.is_empty(), "알람을 기다리는 중: 아직 대사 시작 전")
+	_check(_sm.load_from_slot("slot_1"), "그 상태에서 슬롯 1(씬 5)을 불러옴")
+	await _wait_scene(SCENE5_PATH)
+	await _real(1.0)
+	_check(not is_instance_valid(old_player) or not old_player.is_playing, "옛 재생기는 대본을 시작하지 않음")
+	_check(_dc.log.all(func(e): return not String(e["text"]).contains("꿈")), "기록에 씬 1 의 대사가 없음 (%d줄)" % _dc.log.size())
+	_dc.reset()
+	Engine.time_scale = TIME_SCALE
 
 
 # --- 도구 ---

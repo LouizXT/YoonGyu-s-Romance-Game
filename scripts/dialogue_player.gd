@@ -164,6 +164,9 @@ func _ready() -> void:
 	if start_sfx and not DialogueControl.skip_on:
 		SoundManager.play_sfx(start_sfx)
 		await _wait_unless_skipped(start_sfx.get_length())
+		# 기다리는 도중 씬이 사라졌으면(불러오기·타이틀로 가기) 대본을 시작하지 않는다
+		if not is_inside_tree():
+			return
 
 	_start(initial_title)
 
