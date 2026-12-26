@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://dfr3flu51yf13" path="res://ui/dialogue_theme.tres" id="ui_theme"]
 [ext_resource type="PackedScene" path="res://scenes/save_slots.tscn" id="slots"]
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="confirm"]
+[ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="settings"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.07, 0.055, 0.11, 0.99)
@@ -72,25 +73,33 @@ horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 text = "계속하기"
 
 [node name="SaveButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 text = "저장하기"
 
 [node name="LoadButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 text = "불러오기"
+
+[node name="SettingsButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
+text = "설정"
 
 [node name="TitleButton" type="Button" parent="Root/MainPanel/Margin/VBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 96)
 text = "타이틀로"
 
 [node name="SaveSlots" parent="Root" instance=ExtResource("slots")]
+layout_mode = 1
+
+[node name="SettingsPanel" parent="Root" instance=ExtResource("settings")]
 layout_mode = 1
 
 [node name="ConfirmDialog" parent="Root" instance=ExtResource("confirm")]

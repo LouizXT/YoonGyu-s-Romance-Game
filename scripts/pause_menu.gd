@@ -2,8 +2,8 @@ extends CanvasLayer
 ## 일시정지 메뉴와 저장 칸 화면·확인 창의 주인 (#79). autoload (scenes/pause_menu.tscn).
 ##
 ## 게임 중(SaveManager.has_checkpoint()) ESC 를 누르면 게임을 멈추고(get_tree().paused) 메뉴를 연다.
-##   계속하기 / 저장하기 / 불러오기 / 타이틀로
-## 타이틀의 "이어하기"는 멈추지 않고 저장 칸 화면만 연다 (open_slots_from_title).
+##   계속하기 / 저장하기 / 불러오기 / 설정 / 타이틀로
+## 타이틀의 "이어하기"는 멈추지 않고 저장 칸 화면만, "설정"은 설정 화면만 연다 (open_slots_from_title, open_settings_from_title).
 ## 확인 창은 confirm() 으로 어디서나 쓴다 (타이틀의 "게임 시작" 등).
 ##
 ## 이 노드는 process_mode = ALWAYS 라서 게임이 멈춰 있어도 입력을 받는다.
@@ -17,6 +17,7 @@ const TITLE_SCENE_PATH: String = "res://scenes/title.tscn"
 const STATE_NONE: String = ""
 const STATE_MAIN: String = "main"
 const STATE_SLOTS: String = "slots"
+const STATE_SETTINGS: String = "settings"
 
 @onready var root_control: Control = $Root
 @onready var dim: ColorRect = $Root/Dim
@@ -24,8 +25,10 @@ const STATE_SLOTS: String = "slots"
 @onready var resume_button: Button = $Root/MainPanel/Margin/VBox/ResumeButton
 @onready var save_button: Button = $Root/MainPanel/Margin/VBox/SaveButton
 @onready var load_button: Button = $Root/MainPanel/Margin/VBox/LoadButton
+@onready var settings_button: Button = $Root/MainPanel/Margin/VBox/SettingsButton
 @onready var title_button: Button = $Root/MainPanel/Margin/VBox/TitleButton
 @onready var slots: Control = $Root/SaveSlots
+@onready var settings_panel: Control = $Root/SettingsPanel
 @onready var confirm_dialog: Control = $Root/ConfirmDialog
 
 var _state: String = STATE_NONE
@@ -42,17 +45,19 @@ func _ready() -> void:
 	resume_button.pressed.connect(resume)
 	save_button.pressed.connect(_open_slots.bind("save"))
 	load_button.pressed.connect(_open_slots.bind("load"))
+	settings_button.pressed.connect(_open_settings)
 	title_button.pressed.connect(_go_title)
 	slots.slot_picked.connect(_on_slot_picked)
 	slots.back_requested.connect(_on_slots_back)
-	MenuFocus.ring([resume_button, save_button, load_button, title_button])
+	settings_panel.back_requested.connect(_on_settings_back)
+	MenuFocus.ring([resume_button, save_button, load_button, settings_button, title_button])
 
 
 func is_open() -> bool:
 	return _state != STATE_NONE
 
 
-## 메뉴 상태 ("", "main", "slots"). 테스트에서 읽는다.
+## 메뉴 상태 ("", "main", "slots", "settings"). 테스트에서 읽는다.
 func get_state() -> String:
 	return _state
 
@@ -76,6 +81,8 @@ func _input(event: InputEvent) -> void:
 		confirm_dialog.answer(false)
 	elif _state == STATE_SLOTS:
 		_on_slots_back()
+	elif _state == STATE_SETTINGS:
+		_on_settings_back()
 	elif _state == STATE_MAIN:
 		resume()
 
@@ -98,6 +105,7 @@ func open_menu() -> void:
 func _show_main() -> void:
 	_state = STATE_MAIN
 	slots.close()
+	settings_panel.close()
 	main_panel.visible = true
 	resume_button.grab_focus()
 
@@ -118,6 +126,7 @@ func _close_all() -> void:
 	root_control.visible = false
 	main_panel.visible = false
 	slots.close()
+	settings_panel.close()
 	closed.emit()
 
 
@@ -132,6 +141,32 @@ func open_slots_from_title() -> void:
 	slots.open("load")
 	opened.emit()
 	await closed
+
+
+## 타이틀의 "설정": 게임을 멈추지 않고 설정 화면만 연다. 닫힐 때까지 기다린다.
+func open_settings_from_title() -> void:
+	if is_open():
+		return
+	_in_game = false
+	_state = STATE_SETTINGS
+	root_control.visible = true
+	main_panel.visible = false
+	settings_panel.open()
+	opened.emit()
+	await closed
+
+
+func _open_settings() -> void:
+	_state = STATE_SETTINGS
+	main_panel.visible = false
+	settings_panel.open()
+
+
+func _on_settings_back() -> void:
+	if _in_game:
+		_show_main()
+	else:
+		_close_all()
 
 
 func _open_slots(mode: String) -> void:
