@@ -86,6 +86,8 @@ func open(resource: DialogueResource, title: String, contact_name: String) -> bo
 		push_error("phone_dm: 대본이 없습니다")
 		return false
 	is_running = true
+	# DM 은 스킵하지 않는다 (#115)
+	DialogueControl.stop_skip()
 	_clear()
 	contact_label.text = contact_name
 	visible = true

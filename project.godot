@@ -26,6 +26,7 @@ SoundManager="*res://scripts/SoundManager.gd"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 GameState="*res://scripts/GameState.gd"
 SaveManager="*res://scripts/SaveManager.gd"
+DialogueControl="*res://scripts/DialogueControl.gd"
 PauseMenu="*res://scenes/pause_menu.tscn"
 
 [display]

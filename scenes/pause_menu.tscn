@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/save_slots.tscn" id="slots"]
 [ext_resource type="PackedScene" path="res://scenes/confirm_dialog.tscn" id="confirm"]
 [ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue_log.tscn" id="dialogue_log"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.07, 0.055, 0.11, 0.99)
@@ -100,6 +101,9 @@ text = "타이틀로"
 layout_mode = 1
 
 [node name="SettingsPanel" parent="Root" instance=ExtResource("settings")]
+layout_mode = 1
+
+[node name="DialogueLog" parent="Root" instance=ExtResource("dialogue_log")]
 layout_mode = 1
 
 [node name="ConfirmDialog" parent="Root" instance=ExtResource("confirm")]

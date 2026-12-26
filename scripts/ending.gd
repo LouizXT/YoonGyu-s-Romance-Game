@@ -132,6 +132,7 @@ func _run_ending() -> void:
 
 
 func _show_card(ending_entry: Dictionary) -> void:
+	DialogueControl.stop_skip() # 엔딩 카드는 스킵하지 않는다 (#115)
 	card_title.text = String(ending_entry.get("name", result))
 	card_text.text = build_card_text(result)
 	card_panel.visible = true

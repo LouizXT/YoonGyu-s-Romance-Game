@@ -31,6 +31,8 @@ func _ready() -> void:
 
 ## 메뉴를 띄우고 고른 번호를 돌려준다. 메뉴가 다 사라진 뒤에 돌아온다.
 func choose(labels: Array, prompt: String) -> int:
+	# 플레이어가 골라야 하는 곳이라 스킵을 끈다 (#115)
+	DialogueControl.stop_skip()
 	for button in buttons:
 		button_list.remove_child(button)
 		button.queue_free()
