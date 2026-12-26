@@ -2,7 +2,7 @@ extends CanvasLayer
 ## 일시정지 메뉴와 저장 칸 화면·확인 창의 주인 (#79). autoload (scenes/pause_menu.tscn).
 ##
 ## 게임 중(SaveManager.has_checkpoint()) ESC 를 누르면 게임을 멈추고(get_tree().paused) 메뉴를 연다.
-##   계속하기 / 저장하기 / 불러오기 / 설정 / 타이틀로
+##   계속하기 / 학생증 / 저장하기 / 불러오기 / 설정 / 타이틀로
 ## 타이틀의 "이어하기"는 멈추지 않고 저장 칸 화면만, "설정"은 설정 화면만 연다 (open_slots_from_title, open_settings_from_title).
 ## 확인 창은 confirm() 으로 어디서나 쓴다 (타이틀의 "게임 시작" 등).
 ##
@@ -19,11 +19,13 @@ const STATE_MAIN: String = "main"
 const STATE_SLOTS: String = "slots"
 const STATE_SETTINGS: String = "settings"
 const STATE_LOG: String = "log"
+const STATE_CARD: String = "card"
 
 @onready var root_control: Control = $Root
 @onready var dim: ColorRect = $Root/Dim
 @onready var main_panel: Control = $Root/MainPanel
 @onready var resume_button: Button = $Root/MainPanel/Margin/VBox/ResumeButton
+@onready var card_button: Button = $Root/MainPanel/Margin/VBox/CardButton
 @onready var save_button: Button = $Root/MainPanel/Margin/VBox/SaveButton
 @onready var load_button: Button = $Root/MainPanel/Margin/VBox/LoadButton
 @onready var settings_button: Button = $Root/MainPanel/Margin/VBox/SettingsButton
@@ -31,6 +33,7 @@ const STATE_LOG: String = "log"
 @onready var slots: Control = $Root/SaveSlots
 @onready var settings_panel: Control = $Root/SettingsPanel
 @onready var dialogue_log: Control = $Root/DialogueLog
+@onready var student_card: Control = $Root/StudentCard
 @onready var confirm_dialog: Control = $Root/ConfirmDialog
 
 var _state: String = STATE_NONE
@@ -45,6 +48,7 @@ func _ready() -> void:
 	root_control.visible = false
 	main_panel.visible = false
 	resume_button.pressed.connect(resume)
+	card_button.pressed.connect(_open_card)
 	save_button.pressed.connect(_open_slots.bind("save"))
 	load_button.pressed.connect(_open_slots.bind("load"))
 	settings_button.pressed.connect(_open_settings)
@@ -53,14 +57,15 @@ func _ready() -> void:
 	slots.back_requested.connect(_on_slots_back)
 	settings_panel.back_requested.connect(_on_settings_back)
 	dialogue_log.back_requested.connect(resume)
-	MenuFocus.ring([resume_button, save_button, load_button, settings_button, title_button])
+	student_card.back_requested.connect(_show_main)
+	MenuFocus.ring([resume_button, card_button, save_button, load_button, settings_button, title_button])
 
 
 func is_open() -> bool:
 	return _state != STATE_NONE
 
 
-## 메뉴 상태 ("", "main", "slots", "settings", "log"). 테스트에서 읽는다.
+## 메뉴 상태 ("", "main", "slots", "settings", "log", "card"). 테스트에서 읽는다.
 func get_state() -> String:
 	return _state
 
@@ -91,6 +96,8 @@ func _input(event: InputEvent) -> void:
 		_on_slots_back()
 	elif _state == STATE_SETTINGS:
 		_on_settings_back()
+	elif _state == STATE_CARD:
+		_show_main()
 	elif _state == STATE_MAIN or _state == STATE_LOG:
 		resume()
 
@@ -131,6 +138,7 @@ func _show_main() -> void:
 	slots.close()
 	settings_panel.close()
 	dialogue_log.close()
+	student_card.close()
 	main_panel.visible = true
 	resume_button.grab_focus()
 
@@ -153,6 +161,7 @@ func _close_all() -> void:
 	slots.close()
 	settings_panel.close()
 	dialogue_log.close()
+	student_card.close()
 	closed.emit()
 
 
@@ -180,6 +189,12 @@ func open_settings_from_title() -> void:
 	settings_panel.open()
 	opened.emit()
 	await closed
+
+
+func _open_card() -> void:
+	_state = STATE_CARD
+	main_panel.visible = false
+	student_card.open()
 
 
 func _open_settings() -> void:

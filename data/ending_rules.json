@@ -1,10 +1,17 @@
 {
-	"_comment": "엔딩 판정 규칙 (#55). 수치·문구는 모두 임시값이다. 판정은 scripts/ending.gd 의 judge() 한 곳에서만 한다. 자세한 내용은 docs/ENDING.md.",
+	"_comment": "엔딩 판정 규칙 (#55). 수치·문구는 모두 임시값이다. name·note 는 학생증의 관계 노트(#116)가 읽는다. 판정에는 쓰지 않는다. 판정은 scripts/ending.gd 의 judge() 한 곳에서만 한다. 자세한 내용은 docs/ENDING.md.",
 	"eunbyeol": {
+		"name": "은별",
 		"min_affection": 85,
 		"clues": ["clue_eunbyeol_volunteer"],
 		"moment": {"dialogue": "res://dialogue/ending/moment_eunbyeol.dialogue", "title": "start"},
 		"choice_flag": "moment_eunbyeol_opened",
+		"note": [
+			{"kind": "date", "text": "주말 데이트 성공하기 (약속은 호감도 {appointment_min}부터)"},
+			{"kind": "affection", "text": "호감도 {min_affection} 이상"},
+			{"kind": "clue", "index": 0, "hidden": "??? · 은별에 대해 아직 모르는 것이 있다", "shown": "은별은 주말마다 봉사를 다닌다"},
+			{"kind": "moment", "hidden": "??? · 마지막에 알게 된다", "shown": "마음을 여는 말을 했다"}
+		],
 		"endings": {
 			"happy": {"name": "해피 엔딩", "dialogue": "res://dialogue/ending/endings_eunbyeol.dialogue", "title": "happy"},
 			"normal": {"name": "노멀 엔딩", "dialogue": "res://dialogue/ending/endings_eunbyeol.dialogue", "title": "normal"},
