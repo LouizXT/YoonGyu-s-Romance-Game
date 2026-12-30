@@ -165,7 +165,7 @@ godot --headless --path . --script tests/test_student_card.gd   # 학생증 화�
 
 자세한 규칙은 [`CLAUDE.md`](CLAUDE.md)를 따릅니다. 요약하면:
 
-1. **이슈 먼저.** 기능·버그 수정·개선·리팩터링은 GitHub 이슈부터 만듭니다. 이슈에는 Summary, Motivation or Problem, Current/Expected Behavior, Scope, Acceptance Criteria, Verification Plan을 적습니다.
+1. **이슈 먼저.** 기능·버그 수정·개선·리팩터링은 GitHub 이슈부터 만듭니다. 이슈에는 문제, 완료 기준, 검증 방법을 적고, 버그는 재현 방법도 적습니다.
 2. **이슈 하나에 브랜치 하나.** 이슈 번호를 넣어 `issue-<번호>-주제`, `fix-<번호>-주제`, `feat-<번호>-주제`처럼 짓습니다.
 3. **커밋 메시지**에 이슈 번호를 넣습니다. 예: `fix: 씬 4 선택지에서 재생 중인 효과음도 BGM과 함께 페이드아웃 (#48)`
 4. **검증 후 PR.** 바꾼 씬·스크립트를 Godot에서 직접 실행해 확인하고, 이슈 브랜치에서 `dev`로 PR을 엽니다. PR 본문에 `Closes #<번호>`, 요약, 실제로 확인한 검증 내용, 남은 위험을 적습니다.
